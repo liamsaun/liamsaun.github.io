@@ -15,7 +15,7 @@ This file is a plain-text summary of my background for recruiters and the AI too
 - Spring 2027: open to part-time roles in the Tucson area
 
 ## Why I'm a strong intern candidate
-- I build working engineering tools, not just coursework: an interactive distillation column simulator, a real-time gesture recognizer, a 3D-printed prosthetic hand, and a Python vs C teaching module with measured benchmarks.
+- I build working engineering tools: an interactive distillation column simulator, a real-time gesture recognizer, a 3D-printed prosthetic hand, and a Python vs C teaching module with measured benchmarks.
 - I apply process thinking at work: at Eegees (March 2024 to present, 25+ hours/week during school) I do mass balances for product batches.
 - I can code across levels: Python (4+ years), MATLAB, C, C#, JavaScript, and Arduino. I use Python and MATLAB for simulation and process work.
 - I document and teach clearly: my Python vs C module has six activities, worked solutions, and cited sources.
