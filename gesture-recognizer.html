@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gesture Recognition Demo - Liam Saunders</title>
+    <title>Gesture recognition demo · Liam Saunders</title>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Crimson+Pro:wght@300;400;600&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
     <script src="https://cdn.jsdelivr.net/npm/@mediapipe/control_utils/control_utils.js" crossorigin="anonymous"></script>
@@ -79,20 +79,20 @@
     <nav>
         <div class="container">
             <a class="logo" href="index.html">Liam Saunders</a>
-            <a class="back-link" href="index.html#projects">Back to Portfolio</a>
+            <a class="back-link" href="index.html#projects">Back to portfolio</a>
         </div>
     </nav>
 
     <main>
         <header class="hero">
-            <div class="eyebrow">Project 01 / Computer Vision</div>
+            <div class="eyebrow">Project 01 · Computer vision</div>
             <h1>Gesture recognition in the browser</h1>
             <p>My Python hand-landmark program, rebuilt to run in the browser. Turn on your camera and the recognizer labels your gesture as you move.</p>
             <div class="tags">
                 <span class="tag">MediaPipe Hands</span>
                 <span class="tag">JavaScript</span>
-                <span class="tag">Computer Vision</span>
-                <span class="tag">OpenCV Concept</span>
+                <span class="tag">Computer vision</span>
+                <span class="tag">OpenCV concept</span>
             </div>
         </header>
 
@@ -124,7 +124,7 @@
                     <li><span>Peace</span><strong>PEACE</strong></li>
                     <li><span>Thumbs up</span><strong>THUMBSUP</strong></li>
                     <li><span>Pinch</span><strong>PINCH</strong></li>
-                    <li><span>Grab / fist</span><strong>GRAB</strong></li>
+                    <li><span>Grab or fist</span><strong>GRAB</strong></li>
                 </ul>
             </aside>
         </section>
@@ -132,13 +132,13 @@
         <section class="explanation">
             <div class="label">How it works</div>
             <h2>From landmarks to a label</h2>
-            <p>The camera frame is passed through MediaPipe Hands, which returns 21 landmarks for each detected hand. The recognizer compares fingertip and joint positions to estimate which fingers are extended, then applies the same gesture priority used in the Python version.</p>
-            <p>The canvas is only a visualization layer: the colored connections show the hand skeleton, while the output panel reports the recognized gesture. Camera processing stays in the browser after the page loads.</p>
-            <div class="note">Camera access requires permission and usually works only on <strong>HTTPS</strong> or on a local development server. No camera frames are uploaded by this demo.</div>
+            <p>The page passes each camera frame to MediaPipe Hands, which returns 21 landmarks for each hand it finds. The recognizer compares fingertip and joint positions to estimate which fingers are extended. It then picks a gesture with the same priority order as the Python version.</p>
+            <p>The canvas only draws the hand. Its colored lines show the hand skeleton, and the output panel shows the recognized gesture. After the page loads, all camera processing stays in your browser.</p>
+            <div class="note">The camera needs your permission. Browsers allow camera access only on <strong>HTTPS</strong> or a local development server. This demo uploads no camera frames.</div>
         </section>
     </main>
 
-    <footer>© 2026 William 'Liam' Saunders · Computer Vision</footer>
+    <footer>© 2026 William 'Liam' Saunders · Computer vision</footer>
 
     <script>
         const themeToggle = document.getElementById('theme-toggle');
@@ -175,7 +175,7 @@
             PEACE: 'Peace sign',
             THUMBSUP: 'Thumbs up',
             PINCH: 'Pinch',
-            GRAB: 'Grab / fist',
+            GRAB: 'Grab or fist',
             NEUTRAL: 'Open palm',
             NONE: 'No known gesture'
         };
