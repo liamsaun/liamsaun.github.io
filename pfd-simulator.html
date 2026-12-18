@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Process Flow Diagram Workspace - Liam Saunders</title>
+    <title>Process flow diagram workspace · Liam Saunders</title>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Crimson+Pro:wght@300;400;600&display=swap" rel="stylesheet">
     <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
     <style>
@@ -156,14 +156,14 @@
     <nav>
         <div class="container">
             <a class="logo" href="index.html">Liam Saunders</a>
-            <a class="back-link" href="index.html#projects">Back to Portfolio</a>
+            <a class="back-link" href="index.html#projects">Back to portfolio</a>
         </div>
     </nav>
 
     <main class="ws" aria-label="Process flow diagram workspace">
         <aside class="side side-left" aria-label="Problem and equipment">
             <section>
-                <div class="label">Project 04 / Process Simulation</div>
+                <div class="label">Project 04 · Process simulation</div>
                 <h1>PFD workspace</h1>
             </section>
             <section aria-labelledby="problem-title">
@@ -176,7 +176,7 @@
             <section aria-label="Add equipment">
                 <div class="label">Equipment</div>
                 <div class="palette" id="palette" role="toolbar" aria-label="Add unit operations"></div>
-                <p class="hint" style="margin-top:0.7rem">Click an outlet port (right) then an inlet port (left) to draw a stream. Red ports are unconnected. Delete removes the selection.</p>
+                <p class="hint" style="margin-top:0.7rem">Click an outlet port on the right, then an inlet port on the left, to draw a stream. Red ports are not connected. Press Delete to remove the selection.</p>
             </section>
         </aside>
 
@@ -201,7 +201,7 @@
                     <g id="units-layer"></g>
                 </svg>
                 <div id="view3d" aria-label="3D view of the flowsheet. Drag to orbit, scroll to zoom, click equipment to inspect it.">
-                    <div class="legend3d">Drag to orbit · scroll to zoom · pipe colour = T: 20 °C<i></i>200 °C · thickness = flow</div>
+                    <div class="legend3d">Drag to orbit · scroll to zoom · colour shows temperature, 20 °C<i></i>200 °C · thickness shows flow</div>
                 </div>
             </div>
         </div>
@@ -225,25 +225,26 @@
             <h2>How to use it</h2>
             <ul>
                 <li>Pick a practice problem on the left, or clear the sheet and build your own from the equipment palette. Drag equipment to arrange it.</li>
-                <li>Click an outlet port (right side of a symbol), then an inlet port (left side), to draw a stream. Click a stream or unit to inspect it; press Delete to remove it.</li>
-                <li>Each unit has <em>Simple</em> settings (for a reactor: conversion or extent of reaction) and <em>Advanced</em> settings (rate law with Arrhenius temperature dependence, CSTR vs PFR, adiabatic vs isothermal, heat of reaction; heat gain or loss on mixers; duty-specified heaters). Advanced inputs are marked with a teal bar.</li>
-                <li>Switch between 2D, 3D and Split views. In 3D, pipe colour shows stream temperature, pipe thickness shows flow, and the beads moving along each pipe show flow direction. CSTR liquid takes the outlet temperature colour; a PFR tube is shaded along its length by its temperature profile.</li>
+                <li>Click an outlet port on the right side of a symbol, then an inlet port on the left side, to draw a stream. Click a stream or a unit to inspect it. Press <b>Delete</b> to remove it.</li>
+                <li>Each unit has two modes. In <b>Simple</b> mode, a reactor takes a conversion or an extent of reaction. In <b>Advanced</b> mode, a reactor can use a first-order rate law with Arrhenius temperature dependence, run as a CSTR or a PFR, run adiabatic or isothermal, and take a heat of reaction. Advanced mode also adds heat gain or loss on mixers and a duty specification on heaters. A teal bar marks each advanced input.</li>
+                <li>Switch between the <b>2D</b>, <b>3D</b> and <b>Split</b> views. In 3D, pipe colour shows stream temperature, pipe thickness shows flow, and the beads along each pipe show the flow direction. CSTR liquid takes the colour of the outlet temperature. A PFR tube is shaded along its length by its temperature profile.</li>
                 <li>Turn on practice mode to hide the answers, work the balance by hand, then turn it off to check yourself.</li>
             </ul>
         </section>
         <section>
             <h2>Drawing conventions</h2>
-            <p>The 2D sheet follows common textbook PFD conventions: stream numbers in diamonds on each line, equipment tags (E- exchangers, R- reactors, V- vessels, MIX-/TEE- for mixers and splitters, as simulators like HYSYS name them), a circle-and-zigzag exchanger symbol, vessels with elliptical heads, and energy streams drawn as dashed red arrows labelled with the duty. The stream table prints one column per stream, as on a printed PFD.</p>
+            <p>The 2D sheet follows common textbook PFD conventions. Each line carries its stream number in a diamond. Equipment tags start with E for exchangers, R for reactors and V for vessels, and with MIX and TEE for mixers and splitters, as HYSYS names them. Exchangers use the circle-and-zigzag symbol, and vessels have elliptical heads. Energy streams are dashed red arrows labelled with the duty. The stream table has one column per stream, as on a printed PFD.</p>
         </section>
         <section>
             <h2>The model</h2>
-            <p>Three components, A, B and C, with constant heat capacities of 75, 110 and 30 J/(mol·K). The reactor converts A to B (A → B). In simple mode you set the conversion or the extent of reaction ξ. In advanced mode the conversion can come from a first-order rate law, r = k(T)·C<sub>A</sub>, with k following Arrhenius: in a CSTR, X = kτ(1 − X); in a PFR, dX/dτ = k(1 − X). An isothermal reactor reports the duty ξ·ΔH needed to hold temperature; an adiabatic one keeps that heat, so the outlet temperature rises (exothermic) or falls (endothermic), which feeds back into k.</p>
-            <p>The flowsheet is solved sequentially, one unit after another, and repeated until every stream stops changing. Recycle loops are sped up with Wegstein acceleration, the same method commercial simulators use for tear streams.</p>
-            <div class="highlight">This is a learning tool with ideal, constant-property models. It is not intended for equipment sizing, safety decisions, or production design.</div>
+            <p>The model has three components, A, B and C, with constant heat capacities of 75, 110 and 30 J/(mol·K). The reactor converts A to B. In simple mode you set the conversion or the extent of reaction ξ. In advanced mode, a first-order rate law can set the conversion instead. The rate is r = k(T)·C<sub>A</sub>, and k follows the Arrhenius equation. In a CSTR, X = kτ(1 − X). In a PFR, dX/dτ = k(1 − X).</p>
+            <p>An isothermal reactor reports the duty ξ·ΔH that holds its temperature. An adiabatic reactor keeps that heat. Its outlet temperature rises for an exothermic reaction and falls for an endothermic one, and the new temperature changes k.</p>
+            <p>The solver calculates one unit after another and repeats the pass until every stream stops changing. Wegstein acceleration speeds up recycle loops. Commercial simulators use the same method on tear streams.</p>
+            <div class="highlight">This is a learning tool with ideal, constant-property models. Do not use it for equipment sizing, safety decisions, or production design.</div>
         </section>
     </div>
 
-    <footer>© 2026 William 'Liam' Saunders · Chemical Engineering</footer>
+    <footer>© 2026 William 'Liam' Saunders · Chemical engineering</footer>
 
     <script>
         const themeToggle = document.getElementById('theme-toggle');
@@ -280,9 +281,9 @@
         const TYPES = {
             feed: { name: 'Feed', color: '#0f766e', ins: [], outs: ['out'], params: { F: ['Total flow', 'mol/h', 100], xA: ['Mole fraction A', '', 1], xB: ['Mole fraction B', '', 0], xC: ['Mole fraction C', '', 0], T: ['Temperature', '°C', 25] } },
             // Param: [label, unit, default, { adv: advanced-only, options: [[name, advOnly]] for a dropdown, show: when it applies }]
-            mixer: { name: 'Mixer', color: '#2563eb', ins: ['in 1', 'in 2', 'in 3'], outs: ['out'], params: { Q: ['Heat gained (+) / lost (−)', 'kW', 0, { adv: true }] } },
+            mixer: { name: 'Mixer', color: '#2563eb', ins: ['in 1', 'in 2', 'in 3'], outs: ['out'], params: { Q: ['Heat gained (+) or lost (−)', 'kW', 0, { adv: true }] } },
             splitter: { name: 'Splitter', color: '#7c3aed', ins: ['in'], outs: ['out 1', 'out 2'], params: { f: ['Fraction to out 1', '', 0.5] } },
-            heater: { name: 'Heater / Cooler', color: '#dc2626', ins: ['in'], outs: ['out'], params: {
+            heater: { name: 'Heater or cooler', color: '#dc2626', ins: ['in'], outs: ['out'], params: {
                 spec: ['Specify by', '', 0, { options: [['Outlet temperature'], ['Heat duty', true]] }],
                 T: ['Outlet temperature', '°C', 100, { show: p => p.spec === 0 }],
                 Q: ['Heat duty (+ heating, − cooling)', 'kW', 10, { adv: true, show: p => p.spec === 1 }]
@@ -351,7 +352,7 @@
                 const xi = nA * X, T = Tout(xi);
                 const info = [['Extent ξ', `${xi.toFixed(2)} mol/h`], ['Conversion of A', `${(100 * X).toFixed(1)}%`], ['Outlet T', `${T.toFixed(1)} °C`]];
                 if (p.spec === 2) info.push(['k at outlet T', `${k(T).toPrecision(3)} 1/h`], ['Damköhler kτ', k(T) * tau < 100 ? (k(T) * tau).toFixed(2) : '>100']);
-                if (p.spec === 1 && Number(p.xi) > nA + 1e-9) info.push(['Note', 'ξ capped: not enough A']);
+                if (p.spec === 1 && Number(p.xi) > nA + 1e-9) info.push(['Note', 'ξ capped at the available A']);
                 return { outs: [{ ...outlet(xi), T }], Q: adiabatic ? 0 : xi * dH / 3.6e6, info, profile };
             },
             separator: (p, s) => {
@@ -424,7 +425,7 @@
         const EXAMPLES = [
             {
                 title: 'Mixing two feeds',
-                text: 'Stream 1 is 100 mol/h of pure A at 20 °C. Stream 2 is 60 mol/h of an equimolar B/C mixture at 90 °C. They are mixed adiabatically. Find the outlet composition and temperature.',
+                text: 'Stream 1 is 100 mol/h of pure A at 20 °C. Stream 2 is 60 mol/h of an equimolar mixture of B and C at 90 °C. An adiabatic mixer combines them. Find the outlet composition and temperature.',
                 units: [
                     ['f1', 'feed', 'Feed 1', 60, 120, { F: 100, xA: 1, xB: 0, xC: 0, T: 20 }],
                     ['f2', 'feed', 'Feed 2', 60, 320, { F: 60, xA: 0, xB: 0.5, xC: 0.5, T: 90 }],
@@ -435,7 +436,7 @@
             },
             {
                 title: 'Heater duty and split',
-                text: '100 mol/h of a 50/50 A/C mixture at 25 °C is heated to 150 °C, then 30% of it goes to Product 1 and the rest to Product 2. Find the heater duty in kW and the flow of each product.',
+                text: '100 mol/h of an equimolar mixture of A and C at 25 °C is heated to 150 °C, then 30% of it goes to Product 1 and the rest to Product 2. Find the heater duty in kW and the flow of each product.',
                 units: [
                     ['f', 'feed', 'Feed', 40, 220, { F: 100, xA: 0.5, xB: 0, xC: 0.5, T: 25 }],
                     ['h', 'heater', 'E-101', 280, 220, { T: 150 }],
@@ -447,7 +448,7 @@
             },
             {
                 title: 'Reactor with recycle and purge',
-                text: '100 mol/h of feed (98% A, 2% inert C) is mixed with recycle and fed to a reactor with 40% single-pass conversion of A → B. The separator sends 95% of A, 2% of B and all of C overhead. 5% of the overhead is purged; the rest is recycled. Find the recycle flow, the purge composition, and the overall conversion of A.',
+                text: '100 mol/h of feed (98% A, 2% inert C) is mixed with recycle and fed to a reactor with 40% single-pass conversion of A → B. The separator sends 95% of A, 2% of B and all of C overhead. The process purges 5% of the overhead and recycles the rest. Find the recycle flow, the purge composition, and the overall conversion of A.',
                 units: [
                     ['f', 'feed', 'Fresh feed', 20, 260, { F: 100, xA: 0.98, xB: 0, xC: 0.02, T: 25 }],
                     ['m', 'mixer', 'MIX-101', 180, 260, {}],
@@ -461,7 +462,7 @@
             },
             {
                 title: 'Reactor kinetics: CSTR vs PFR',
-                text: '100 mol/h of pure A at 30 °C enters an adiabatic CSTR (first order, k = 0.5 1/h at 25 °C, Ea = 50 kJ/mol, τ = 1 h, ΔH = −5 kJ/mol). Find the conversion and outlet temperature. Then switch the reactor to a PFR, and to isothermal, and explain each change. (Use Advanced settings.)',
+                text: '100 mol/h of pure A at 30 °C enters an adiabatic CSTR (first order, k = 0.5 1/h at 25 °C, Ea = 50 kJ/mol, τ = 1 h, ΔH = −5 kJ/mol). Find the conversion and outlet temperature. Then switch the reactor to a PFR, and to isothermal, and explain each change. Use Advanced mode.',
                 units: [
                     ['f', 'feed', 'Feed', 80, 220, { F: 100, xA: 1, xB: 0, xC: 0, T: 30 }],
                     ['r', 'reactor', 'R-101', 440, 220, { spec: 2, type: 0, k: 0.5, Ea: 50, tau: 1, thermal: 1, dH: -5 }],
@@ -469,7 +470,7 @@
                 ],
                 streams: [['f', 0, 'r', 0], ['r', 0, 'p', 0]]
             },
-            { title: 'Blank sheet', text: 'Build your own flowsheet from the toolbar.', units: [], streams: [] }
+            { title: 'Blank sheet', text: 'Build your own flowsheet from the equipment palette.', units: [], streams: [] }
         ];
 
         const W = 120, H = 80; // equipment footprint on the 1000 × 520 sheet
@@ -987,7 +988,7 @@
                 catch (err) {
                     console.warn('3D view failed to load:', err);
                     note.remove();
-                    document.getElementById('status').textContent = '3D view could not load (needs WebGL and an internet connection for the 3D library).';
+                    document.getElementById('status').textContent = 'The 3D view could not load. It needs WebGL and an internet connection to fetch the 3D library.';
                     return setView('2d');
                 }
                 note.remove();
@@ -1012,9 +1013,9 @@
             }
             const status = document.getElementById('status');
             const msgs = [];
-            if (pending) msgs.push('Now click an inlet port to finish the stream (Esc to cancel).');
-            if (!solution.converged) msgs.push(`Did not converge in ${solution.iter} passes. Check that every component has a way out of each recycle loop (add a purge).`);
-            if (open.length) msgs.push(`Unconnected: ${open.slice(0, 4).join(', ')}${open.length > 4 ? ` +${open.length - 4} more` : ''}.`);
+            if (pending) msgs.push('Now click an inlet port to finish the stream. Press Esc to cancel.');
+            if (!solution.converged) msgs.push(`Did not converge in ${solution.iter} passes. Check that every component has a way out of each recycle loop. Add a purge if one is missing.`);
+            if (open.length) msgs.push(`Not connected: ${open.slice(0, 4).join(', ')}${open.length > 4 ? ` +${open.length - 4} more` : ''}.`);
             if (!msgs.length) msgs.push(`Solved in ${solution.iter} pass${solution.iter === 1 ? '' : 'es'} (${ms.toFixed(1)} ms).`);
             status.textContent = msgs.join(' ');
             status.classList.toggle('warn', !solution.converged || open.length > 0);
@@ -1099,7 +1100,7 @@
                     ${rows}<button type="button" id="delete">Delete stream</button>`;
             } else {
                 el.innerHTML = `<div class="label">Inspector</div><h2>Nothing selected</h2>
-                    <p class="hint">Click a unit to edit its inputs, or a stream to see its flows. Click an outlet port (right) then an inlet port (left) to connect units.</p>
+                    <p class="hint">Click a unit to edit its inputs, or a stream to see its flows. Click an outlet port on the right, then an inlet port on the left, to connect units.</p>
                     <div class="mini">Components: A, B, C<br>Cp = 75, 110, 30 J/(mol·K)<br>Reaction: A → B</div>`;
             }
         }

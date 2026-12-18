@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ethanol-Water Distillation Simulator - Liam Saunders</title>
+    <title>Ethanol-water distillation simulator · Liam Saunders</title>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Crimson+Pro:wght@300;400;600&display=swap" rel="stylesheet">
     <style>
         :root {
@@ -144,20 +144,20 @@
     <nav>
         <div class="container">
             <a class="logo" href="index.html">Liam Saunders</a>
-            <a class="back-link" href="index.html#projects">Back to Portfolio</a>
+            <a class="back-link" href="index.html#projects">Back to portfolio</a>
         </div>
     </nav>
 
     <main class="page">
         <header class="hero">
-            <div class="eyebrow">Project 03 / Process Simulation</div>
+            <div class="eyebrow">Project 03 · Process simulation</div>
             <h1>Ethanol-water distillation</h1>
-            <p>A browser model of a binary distillation column. Change the reflux, volatility and compositions and see how the separation responds.</p>
+            <p>A browser model of a binary distillation column. Change the reflux ratio, the relative volatility, and the compositions, and see how the separation responds.</p>
             <div class="tag-row">
-                <span class="tag">Chemical Engineering</span>
-                <span class="tag">Process Design</span>
+                <span class="tag">Chemical engineering</span>
+                <span class="tag">Process design</span>
                 <span class="tag">JavaScript</span>
-                <span class="tag">Mass Transfer</span>
+                <span class="tag">Mass transfer</span>
             </div>
         </header>
 
@@ -220,19 +220,19 @@
         <div class="content">
             <section class="content-section">
                 <h2>Overview</h2>
-                <p>This page turns binary distillation into a model you can adjust. Ethanol is more volatile than water, so repeated vaporization and condensation enrich the vapor moving upward through the column while the liquid moving downward becomes more water-rich.</p>
-                <p>The controls show the tradeoffs: higher product purity generally requires more separation work, while increasing reflux can reduce the number of ideal stages needed at the cost of returning more liquid through the column.</p>
-                <div class="highlight">The model is an educational estimate inspired by equilibrium-stage methods. It is not intended for equipment sizing, safety decisions, or production design.</div>
+                <p>This page turns binary distillation into a model you can adjust. Ethanol is more volatile than water. Each round of vaporization and condensation makes the rising vapor richer in ethanol and the falling liquid richer in water.</p>
+                <p>The controls show two tradeoffs. A purer product needs more stages. A higher reflux ratio needs fewer ideal stages, but it sends more liquid back through the column.</p>
+                <div class="highlight">The model is a teaching estimate based on equilibrium-stage methods. Do not use it for equipment sizing, safety decisions, or production design.</div>
             </section>
             <section class="content-section">
                 <h2>Engineering concepts</h2>
-                <p>The simulator uses a simplified relative-volatility relationship for the ethanol-water system and a Fenske-style estimate for the minimum number of theoretical stages. A reflux correction then gives a rough operating-stage count for comparing scenarios.</p>
-                <p>In a full process design workflow, this starting point would be extended with measured vapor-liquid equilibrium data, feed thermal condition, material balances, energy balances, tray efficiency, pressure effects, and a McCabe-Thiele or rigorous equilibrium-stage solution.</p>
+                <p>The simulator treats the ethanol-water system with a constant relative volatility. It estimates the minimum number of theoretical stages with the Fenske equation. A reflux correction then gives a rough stage count at the operating reflux ratio, so you can compare scenarios.</p>
+                <p>A full process design adds measured vapor-liquid equilibrium data, the feed thermal condition, material and energy balances, tray efficiency, and pressure effects. It then solves the column with a McCabe-Thiele construction or a rigorous equilibrium-stage method.</p>
             </section>
         </div>
     </main>
 
-    <footer>© 2026 William 'Liam' Saunders · Chemical Engineering</footer>
+    <footer>© 2026 William 'Liam' Saunders · Chemical engineering</footer>
 
     <script>
         const themeToggle = document.getElementById('theme-toggle');

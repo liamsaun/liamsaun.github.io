@@ -1,8 +1,8 @@
-# William "Liam" Saunders: Chemical Engineering Internship Candidate
+# William "Liam" Saunders, chemical engineering internship candidate
 
-> Chemical Engineering student at the University of Arizona (B.S. expected May 2029, GPA 3.6, Dean's List Fall 2025), seeking a Summer 2027 internship or Spring 2027 part-time role in chemical, process, materials, manufacturing, semiconductor, water treatment, mining, or biomedical engineering. Based in Tucson, AZ; open to Arizona and to out-of-state roles with relocation support.
+> Chemical engineering student at the University of Arizona (B.S. expected May 2029, GPA 3.6, Dean's List Fall 2025), seeking a Summer 2027 internship or Spring 2027 part-time role in chemical, process, materials, manufacturing, semiconductor, water treatment, mining, or biomedical engineering. Based in Tucson, AZ. Open to roles in Arizona, and to out-of-state roles with relocation support.
 
-This file is a plain-text summary of my background for recruiters and the AI tools they use. Everything below can be checked against the linked projects on this site.
+This file is a plain-text summary of my background for recruiters and the AI tools they use. You can check everything below against the linked projects on this site.
 
 ## Contact
 - Email: wsaunders544@gmail.com
@@ -15,28 +15,29 @@ This file is a plain-text summary of my background for recruiters and the AI too
 - Spring 2027: open to part-time roles in the Tucson area
 
 ## Why I'm a strong intern candidate
-- I build working engineering tools: an interactive distillation column simulator, a real-time gesture recognizer, a 3D-printed prosthetic hand, and a Python vs C teaching module with measured benchmarks.
-- I apply process thinking at work: at Eegees (March 2024 to present, 25+ hours/week during school) I do mass balances for product batches.
-- I can code across levels: Python (4+ years), MATLAB, C, C#, JavaScript, and Arduino. I use Python and MATLAB for simulation and process work.
-- I document and teach clearly: my Python vs C module has six activities, worked solutions, and cited sources.
-- I'm a reliable long-term volunteer: Arizona State Schools for the Deaf and the Blind (ASDB) since 2023. American Sign Language is my native language.
+- I build working engineering tools: an interactive distillation column simulator, a process flow diagram simulator, a real-time gesture recognizer, a 3D-printed prosthetic hand, and a Python vs C teaching module with measured benchmarks.
+- I use process thinking at work. At Eegees, from March 2024 to the present, I do mass balances for product batches. I work more than 25 hours a week during school.
+- I code in Python (at least 4 years), MATLAB, C, C#, JavaScript, and Arduino. I use Python and MATLAB for simulation and process work.
+- I document and teach. My Python vs C module has six activities, worked solutions, and cited sources.
+- I have volunteered at the Arizona State Schools for the Deaf and the Blind (ASDB) since 2023. American Sign Language is my native language.
 
 ## Projects
 - Ethanol-Water Distillation Simulator (JavaScript): interactive binary column model covering equilibrium stages, reflux ratio, relative volatility, and ethanol recovery. https://liamsaun.github.io/distillation-column.html
-- Process Flow Diagram Simulator (JavaScript, Three.js): drag-and-drop flowsheet workspace that solves material and energy balances with recycle and purge (Wegstein-accelerated), with practice problems and a 3D plant view. https://liamsaun.github.io/pfd-simulator.html
-- Low-Cost Prosthetic Hand (University of Arizona, 2024-2025): modular 3D-printed hand designed in SolidWorks with cable-driven fingers, under $20 in materials, 25 lb grip strength, actuated by MG996R servos controlled from an Arduino over serial. https://liamsaun.github.io/project-prosthetics.html
-- Gesture Recognition (Python, JavaScript): a MediaPipe/OpenCV hand-landmark program, ported into a real-time recognizer that runs in the browser. https://liamsaun.github.io/gesture-recognizer.html
-- Python vs C Teaching Module (CHEE 205, with Martin Serratos): compares compiled and interpreted execution, memory use, and runtime, with a measured sorting race (C was about 280x faster on a hand-written insertion sort). https://liamsaun.github.io/python-vs-c.html
+- Process Flow Diagram Simulator (JavaScript, Three.js): drag-and-drop flowsheet workspace that solves material and energy balances, including recycle and purge, with Wegstein acceleration. It has practice problems and a 3D plant view. https://liamsaun.github.io/pfd-simulator.html
+- Low-Cost Prosthetic Hand (University of Arizona, 2024 to 2025): modular 3D-printed hand designed in SolidWorks with cable-driven fingers, under $20 in materials, 25 lb grip strength, actuated by MG996R servos controlled from an Arduino over serial. https://liamsaun.github.io/project-prosthetics.html
+- Gesture Recognition (Python, JavaScript): a MediaPipe and OpenCV hand-landmark program, ported into a real-time recognizer that runs in the browser. https://liamsaun.github.io/gesture-recognizer.html
+- Python vs C Teaching Module (CHEE 205, with Martin Serratos): compares compiled and interpreted execution, memory use, and runtime, with a measured sorting race (C was about 280 times faster on a hand-written insertion sort). https://liamsaun.github.io/python-vs-c.html
 
 ## Skills
 - Programming: Python, MATLAB, C, C#, JavaScript, Arduino
 - CAD and design: SolidWorks, Autodesk Fusion 360, AutoCAD, 3D printing and rapid prototyping
 - Hardware: microcontrollers, servos, soldering
-- Certifications: Six Sigma White Belt (Dec 2026); Microsoft Word, Excel, and PowerPoint
+- Certifications: Six Sigma White Belt (December 2026), Microsoft Word, Microsoft Excel, and Microsoft PowerPoint
 
 ## Coursework
 - CHEE 201, CHEE 205, Organic Chemistry, Calculus 3, Physics 241 (Electricity and Magnetism)
-- Completed: CHEM 152, Physics 141 (Mechanics), Calculus 2; AP Biology credit (score of 5)
+- Completed: CHEM 152, Physics 141 (Mechanics), Calculus 2
+- AP Biology credit (score of 5)
 
 ## Activities
 - Volunteer, ASDB: yearly Trunk or Treat, twice-yearly rummage sale, seasonal basketball concessions
