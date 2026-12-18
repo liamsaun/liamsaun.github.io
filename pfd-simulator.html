@@ -79,6 +79,11 @@
 
         .field { margin-bottom: 0.9rem; }
         .field label { display: block; font-size: 1rem; }
+        .field select { width: 100%; font-size: 0.85rem; }
+        .field.adv { border-left: 3px solid var(--accent); padding-left: 0.6rem; }
+        .mode-switch { display: flex; margin-bottom: 1rem; }
+        .mode-switch button { flex: 1; }
+        .mode-switch button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: white; }
         .field input { width: 100%; font: 0.9rem 'IBM Plex Mono', monospace; padding: 0.4rem 0.5rem; border: 1px solid var(--border); background: var(--secondary); color: var(--text); }
         .field input:focus { outline: 2px solid var(--accent); }
         .mini { font: 0.78rem 'IBM Plex Mono', monospace; color: var(--text-secondary); margin: 0.6rem 0; }
@@ -206,6 +211,7 @@
                 <ul>
                     <li>Add units from the toolbar and drag them where you want them.</li>
                     <li>Click an outlet port (right side), then an inlet port (left side), to draw a stream. Click a stream or unit to inspect it; press Delete to remove it.</li>
+                    <li>Each unit has <em>Simple</em> settings (for a reactor: conversion or extent of reaction) and <em>Advanced</em> settings (rate law with Arrhenius temperature dependence, CSTR vs PFR, adiabatic vs isothermal, heat of reaction; heat gain or loss on mixers; duty-specified heaters). Advanced inputs are marked with a teal bar.</li>
                     <li>Select a unit to change its inputs. The flowsheet re-solves on every change.</li>
                     <li>Press <em>View in 3D</em> to see the same flowsheet as plant equipment. Pipe colour shows stream temperature and pipe thickness shows flow, so a hot recycle or a large purge stands out at a glance.</li>
                     <li>Turn on practice mode to hide the answers, work the balance by hand, then turn it off to check yourself.</li>
@@ -213,7 +219,7 @@
             </section>
             <section class="content-section">
                 <h2>The model</h2>
-                <p>Three components, A, B and C, with constant heat capacities of 75, 110 and 30 J/(mol·K). The reactor converts A to B (A → B) at a set fractional conversion and is held isothermal, so its duty is the extent of reaction times the heat of reaction. Heaters set an outlet temperature and report the sensible heat duty. Mixers find the outlet temperature from an enthalpy balance. Separators send a set fraction of each component overhead.</p>
+                <p>Three components, A, B and C, with constant heat capacities of 75, 110 and 30 J/(mol·K). The reactor converts A to B (A → B). In simple mode you set the conversion or the extent of reaction ξ. In advanced mode the conversion can come from a first-order rate law, r = k(T)·C<sub>A</sub>, with k following Arrhenius: in a CSTR, X = kτ(1 − X); in a PFR, dX/dτ = k(1 − X). An isothermal reactor reports the duty ξ·ΔH needed to hold temperature; an adiabatic one keeps that heat, so the outlet temperature rises (exothermic) or falls (endothermic), which feeds back into k. Heaters set an outlet temperature and report the sensible heat duty. Mixers find the outlet temperature from an enthalpy balance. Separators send a set fraction of each component overhead.</p>
                 <p>The flowsheet is solved sequentially, one unit after another, and repeated until every stream stops changing. Recycle loops are sped up with Wegstein acceleration, the same method commercial simulators use for tear streams, which typically converges a recycle with purge in a few dozen passes instead of several hundred.</p>
                 <div class="highlight">This is a learning tool with ideal, constant-property models. It is not intended for equipment sizing, safety decisions, or production design.</div>
             </section>
@@ -256,10 +262,25 @@
 
         const TYPES = {
             feed: { name: 'Feed', color: '#0f766e', ins: [], outs: ['out'], params: { F: ['Total flow', 'mol/h', 100], xA: ['Mole fraction A', '', 1], xB: ['Mole fraction B', '', 0], xC: ['Mole fraction C', '', 0], T: ['Temperature', '°C', 25] } },
-            mixer: { name: 'Mixer', color: '#2563eb', ins: ['in 1', 'in 2', 'in 3'], outs: ['out'], params: {} },
+            // Param: [label, unit, default, { adv: advanced-only, options: [[name, advOnly]] for a dropdown, show: when it applies }]
+            mixer: { name: 'Mixer', color: '#2563eb', ins: ['in 1', 'in 2', 'in 3'], outs: ['out'], params: { Q: ['Heat gained (+) / lost (−)', 'kW', 0, { adv: true }] } },
             splitter: { name: 'Splitter', color: '#7c3aed', ins: ['in'], outs: ['out 1', 'out 2'], params: { f: ['Fraction to out 1', '', 0.5] } },
-            heater: { name: 'Heater / Cooler', color: '#dc2626', ins: ['in'], outs: ['out'], params: { T: ['Outlet temperature', '°C', 100] } },
-            reactor: { name: 'Reactor A → B', color: '#ea580c', ins: ['in'], outs: ['out'], params: { X: ['Single-pass conversion of A', '', 0.5], dH: ['Heat of reaction', 'kJ/mol A', -50] } },
+            heater: { name: 'Heater / Cooler', color: '#dc2626', ins: ['in'], outs: ['out'], params: {
+                spec: ['Specify by', '', 0, { options: [['Outlet temperature'], ['Heat duty', true]] }],
+                T: ['Outlet temperature', '°C', 100, { show: p => p.spec === 0 }],
+                Q: ['Heat duty (+ heating, − cooling)', 'kW', 10, { adv: true, show: p => p.spec === 1 }]
+            } },
+            reactor: { name: 'Reactor A → B', color: '#ea580c', ins: ['in'], outs: ['out'], params: {
+                spec: ['Specify by', '', 0, { options: [['Conversion of A'], ['Extent of reaction'], ['Kinetics (rate law)', true]] }],
+                X: ['Single-pass conversion of A', '', 0.5, { show: p => p.spec === 0 }],
+                xi: ['Extent of reaction ξ', 'mol/h', 50, { show: p => p.spec === 1 }],
+                type: ['Reactor type', '', 0, { adv: true, options: [['CSTR (well mixed)'], ['PFR (plug flow)']], show: p => p.spec === 2 }],
+                k: ['Rate constant k at 25 °C', '1/h', 0.5, { adv: true, show: p => p.spec === 2 }],
+                Ea: ['Activation energy Ea', 'kJ/mol', 50, { adv: true, show: p => p.spec === 2 }],
+                tau: ['Residence time τ', 'h', 2, { adv: true, show: p => p.spec === 2 }],
+                thermal: ['Thermal mode', '', 0, { adv: true, options: [['Isothermal (duty removes heat)'], ['Adiabatic (no heat exchange)']] }],
+                dH: ['Heat of reaction ΔH', 'kJ/mol A', -50, { adv: true }]
+            } },
             separator: { name: 'Separator', color: '#0891b2', ins: ['in'], outs: ['top', 'bottom'], params: { rA: ['Fraction of A to top', '', 0.95], rB: ['Fraction of B to top', '', 0.05], rC: ['Fraction of C to top', '', 0.5] } },
             product: { name: 'Product', color: '#57534e', ins: ['in'], outs: [], params: {} }
         };
@@ -272,15 +293,46 @@
                 const F = Math.max(0, Number(p.F) || 0);
                 return { outs: [{ n: x.map(v => F * v / sum), T: Number(p.T) }] };
             },
-            mixer: (p, s) => ({ outs: [s] }),
+            mixer: (p, s) => {
+                const Q = Number(p.Q) || 0, C = heatCap(s);
+                return { outs: [{ n: s.n, T: C > 0 ? s.T + Q * 3.6e6 / C : s.T }], Q: Q || undefined };
+            },
             splitter: (p, s) => {
                 const f = clamp01(p.f);
                 return { outs: [{ n: s.n.map(v => v * f), T: s.T }, { n: s.n.map(v => v * (1 - f)), T: s.T }] };
             },
-            heater: (p, s) => ({ outs: [{ n: s.n, T: Number(p.T) }], Q: heatCap(s) * (Number(p.T) - s.T) / 3.6e6 }),
+            heater: (p, s) => {
+                const C = heatCap(s);
+                if (p.spec === 1) return { outs: [{ n: s.n, T: C > 0 ? s.T + Number(p.Q) * 3.6e6 / C : s.T }], Q: Number(p.Q) };
+                return { outs: [{ n: s.n, T: Number(p.T) }], Q: C * (Number(p.T) - s.T) / 3.6e6 };
+            },
             reactor: (p, s) => {
-                const xi = s.n[0] * clamp01(p.X);
-                return { outs: [{ n: [s.n[0] - xi, s.n[1] + xi, s.n[2]], T: s.T }], Q: xi * Number(p.dH) / 3600 };
+                const nA = s.n[0], dH = Number(p.dH) * 1000; // J/mol
+                const adiabatic = p.thermal === 1;
+                const outlet = xi => ({ n: [nA - xi, s.n[1] + xi, s.n[2]] });
+                // Adiabatic: heat released by reaction warms the outlet; Σ n Cp (T - Tin) = −ξ ΔH.
+                const Tout = xi => adiabatic && xi > 0 ? s.T - xi * dH / heatCap(outlet(xi)) : s.T;
+                const k = T => Math.max(0, Number(p.k)) * Math.exp(-Number(p.Ea) * 1000 / 8.314 * (1 / (T + 273.15) - 1 / 298.15));
+                const tau = Math.max(0, Number(p.tau) || 0);
+                let X;
+                if (p.spec === 1) X = nA > 0 ? Math.min(1, Math.max(0, Number(p.xi) || 0) / nA) : 0;
+                else if (p.spec !== 2) X = clamp01(p.X);
+                else if (p.type === 1) {
+                    // PFR: dX/dτ = k(T)(1 − X), stepped with the exact constant-k update so large k stays stable.
+                    X = 0;
+                    for (let i = 0, h = tau / 400; i < 400; i++) X += (1 - X) * (1 - Math.exp(-h * k(Tout(nA * X))));
+                } else {
+                    // CSTR: X = k(T) τ (1 − X). Bisection on X in [0, 1].
+                    // shortcut: finds one steady state; adiabatic exothermic CSTRs can have several (ignition/extinction).
+                    let lo = 0, hi = 1;
+                    for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (m - k(Tout(nA * m)) * tau * (1 - m) > 0) hi = m; else lo = m; }
+                    X = (lo + hi) / 2;
+                }
+                const xi = nA * X, T = Tout(xi);
+                const info = [['Extent ξ', `${xi.toFixed(2)} mol/h`], ['Conversion of A', `${(100 * X).toFixed(1)}%`], ['Outlet T', `${T.toFixed(1)} °C`]];
+                if (p.spec === 2) info.push(['k at outlet T', `${k(T).toPrecision(3)} 1/h`], ['Damköhler kτ', k(T) * tau < 100 ? (k(T) * tau).toFixed(2) : '>100']);
+                if (p.spec === 1 && Number(p.xi) > nA + 1e-9) info.push(['Note', 'ξ capped: not enough A']);
+                return { outs: [{ ...outlet(xi), T }], Q: adiabatic ? 0 : xi * dH / 3.6e6, info };
             },
             separator: (p, s) => {
                 const r = [p.rA, p.rB, p.rC].map(clamp01);
@@ -312,7 +364,7 @@
                 for (const u of order) {
                     const s = mix(inlets.get(u.id).map(k => read(out, k)));
                     const r = MODELS[u.type](u.p, s);
-                    results.set(u.id, { inlet: s, outs: r.outs, Q: r.Q });
+                    results.set(u.id, { inlet: s, ...r });
                     for (const [port, k] of outlets.get(u.id)) {
                         const o = r.outs[port];
                         out[k * 4] = o.n[0]; out[k * 4 + 1] = o.n[1]; out[k * 4 + 2] = o.n[2]; out[k * 4 + 3] = o.T;
@@ -387,6 +439,16 @@
                 ],
                 streams: [['f', 0, 'm', 0], ['m', 0, 'r', 0], ['r', 0, 'sep', 0], ['sep', 0, 'sp', 0], ['sep', 1, 'prod', 0], ['sp', 0, 'purge', 0], ['sp', 1, 'm', 1]]
             },
+            {
+                title: 'Reactor kinetics: CSTR vs PFR',
+                text: '100 mol/h of pure A at 30 °C enters an adiabatic CSTR (first order, k = 0.5 1/h at 25 °C, Ea = 50 kJ/mol, τ = 1 h, ΔH = −5 kJ/mol). Find the conversion and outlet temperature. Then switch the reactor to a PFR, and to isothermal, and explain each change. (Use Advanced settings.)',
+                units: [
+                    ['f', 'feed', 'Feed', 80, 220, { F: 100, xA: 1, xB: 0, xC: 0, T: 30 }],
+                    ['r', 'reactor', 'R-101', 440, 220, { spec: 2, type: 0, k: 0.5, Ea: 50, tau: 1, thermal: 1, dH: -5 }],
+                    ['p', 'product', 'Product', 780, 220, {}]
+                ],
+                streams: [['f', 0, 'r', 0], ['r', 0, 'p', 0]]
+            },
             { title: 'Blank sheet', text: 'Build your own flowsheet from the toolbar.', units: [], streams: [] }
         ];
 
@@ -394,7 +456,7 @@
         const svg = document.getElementById('pfd');
         const unitsLayer = document.getElementById('units-layer');
         const streamsLayer = document.getElementById('streams-layer');
-        let units = [], streams = [], nextId = 1, selected = null, pending = null, solution = null;
+        let units = [], streams = [], nextId = 1, selected = null, pending = null, solution = null, advanced = false;
         const practice = document.getElementById('practice');
         const fmt = (v, d = 1) => (Math.abs(v) < 5e-7 ? 0 : v).toFixed(d);
         const hidden = () => practice.checked;
@@ -672,12 +734,25 @@
             if (u) {
                 const t = TYPES[u.type];
                 const r = solution.results.get(u.id);
-                const fields = Object.entries(t.params).map(([key, [label, unit]]) =>
-                    `<div class="field"><label for="p-${key}">${label}${unit ? ` (${unit})` : ''}</label><input id="p-${key}" data-param="${key}" type="number" step="any" value="${u.p[key]}"></div>`).join('');
+                // Simple mode hides advanced inputs, unless one was changed from its default (so nothing acts invisibly).
+                const usesAdv = Object.entries(t.params).some(([key, d]) => d[3]?.options?.[u.p[key]]?.[1]); // an advanced option is selected
+                const visible = ([key, [, , def, o = {}]]) => (!o.show || o.show(u.p)) && (!o.adv || advanced || usesAdv || u.p[key] !== def);
+                const fields = Object.entries(t.params).filter(visible).map(([key, [label, unit, , o = {}]]) => {
+                    const input = o.options
+                        ? `<select id="p-${key}" data-param="${key}">${o.options.map(([name, adv], i) => !adv || advanced || u.p[key] === i ? `<option value="${i}"${u.p[key] === i ? ' selected' : ''}>${name}</option>` : '').join('')}</select>`
+                        : `<input id="p-${key}" data-param="${key}" type="number" step="any" value="${u.p[key]}">`;
+                    return `<div class="field${o.adv ? ' adv' : ''}"><label for="p-${key}">${label}${unit ? ` (${unit})` : ''}</label>${input}</div>`;
+                }).join('');
+                const hasAdv = Object.values(t.params).some(d => d[3] && (d[3].adv || d[3].options?.some(x => x[1])));
+                const modeSwitch = hasAdv ? `<div class="mode-switch" role="group" aria-label="Settings level">
+                    <button type="button" data-mode="simple" aria-pressed="${!advanced}">Simple</button><button type="button" data-mode="advanced" aria-pressed="${advanced}">Advanced</button></div>` : '';
+                const info = r && r.info && !hidden() ? `<div class="kv">${r.info.map(([k, v]) => `<span>${k}</span><span>${v}</span>`).join('')}</div>` : '';
                 const show = (name, st) => `<div class="mini">${name}: <strong>${hidden() ? '?' : `${fmt(st.n[0] + st.n[1] + st.n[2], 2)} mol/h, ${fmt(st.T)} °C`}</strong></div>`;
                 el.innerHTML = `<div class="label">${t.name}</div><h2>${esc(u.name)}</h2>
+                    ${modeSwitch}
                     <div class="field"><label for="p-name">Name</label><input id="p-name" data-param="name" type="text" value="${esc(u.name)}"></div>
                     ${fields}
+                    ${info}
                     ${r && t.ins.length ? show('Inlet', r.inlet) : ''}
                     ${r ? r.outs.map((o, i) => show(`Outlet ${t.outs[i]}`, o)).join('') : ''}
                     ${r && r.Q !== undefined ? `<div class="mini">Duty: <strong>${hidden() ? '?' : `${fmt(r.Q, 2)} kW`}</strong> (+ heat added)</div>` : ''}
@@ -783,7 +858,10 @@
 
         document.querySelectorAll('[data-add]').forEach(b => b.addEventListener('click', () => addUnit(b.dataset.add)));
         document.getElementById('clear').addEventListener('click', () => loadExample(EXAMPLES.length - 1));
-        document.getElementById('inspector').addEventListener('click', e => { if (e.target.id === 'delete') deleteSelected(); });
+        document.getElementById('inspector').addEventListener('click', e => {
+            if (e.target.id === 'delete') deleteSelected();
+            if (e.target.dataset.mode) { advanced = e.target.dataset.mode === 'advanced'; renderInspector(); }
+        });
         document.getElementById('inspector').addEventListener('change', e => {
             const u = unitById(selected), key = e.target.dataset.param;
             if (!u || !key) return;
