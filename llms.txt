@@ -23,6 +23,7 @@ This file is a plain-text summary of my background for recruiters and the AI too
 
 ## Projects
 - Ethanol-Water Distillation Simulator (JavaScript): interactive binary column model covering equilibrium stages, reflux ratio, relative volatility, and ethanol recovery. https://liamsaun.github.io/distillation-column.html
+- Process Flow Diagram Simulator (JavaScript, Three.js): drag-and-drop flowsheet workspace that solves material and energy balances with recycle and purge (Wegstein-accelerated), with practice problems and a 3D plant view. https://liamsaun.github.io/pfd-simulator.html
 - Low-Cost Prosthetic Hand (University of Arizona, 2024-2025): modular 3D-printed hand designed in SolidWorks with cable-driven fingers, under $20 in materials, 25 lb grip strength, actuated by MG996R servos controlled from an Arduino over serial. https://liamsaun.github.io/project-prosthetics.html
 - Gesture Recognition (Python, JavaScript): a MediaPipe/OpenCV hand-landmark program, ported into a real-time recognizer that runs in the browser. https://liamsaun.github.io/gesture-recognizer.html
 - Python vs C Teaching Module (CHEE 205, with Martin Serratos): compares compiled and interpreted execution, memory use, and runtime, with a measured sorting race (C was about 280x faster on a hand-written insertion sort). https://liamsaun.github.io/python-vs-c.html
