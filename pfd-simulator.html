@@ -3,123 +3,151 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Process Flow Diagram Simulator - Liam Saunders</title>
+    <title>Process Flow Diagram Workspace - Liam Saunders</title>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Crimson+Pro:wght@300;400;600&display=swap" rel="stylesheet">
     <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
     <style>
         :root {
             --primary: #0a0a0a;
             --secondary: #f5f5f5;
+            --panel: #ffffff;
             --accent: #0f766e;
             --accent-light: #ccfbf1;
             --border: #d6d3d1;
             --text: #171717;
             --text-secondary: #6b7280;
-            --unit: #ffffff;
             --warn: #b45309;
+            --sym-edge: #d4d4d8;
+            --sym-mid: #ffffff;
+            --liquid: #93c5fd;
+            --nav-h: 60px;
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { background: var(--secondary); color: var(--text); font-family: 'Crimson Pro', serif; line-height: 1.6; }
+        body { background: var(--secondary); color: var(--text); font-family: 'Crimson Pro', serif; line-height: 1.5; }
 
         nav { position: fixed; top: 0; width: 100%; z-index: 10; background: rgba(245, 245, 245, 0.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); }
-        nav .container { max-width: 1200px; margin: 0 auto; padding: 1.25rem 2rem; display: flex; justify-content: space-between; align-items: center; }
+        nav .container { height: var(--nav-h); padding: 0 1.5rem; display: flex; justify-content: space-between; align-items: center; }
         nav a { color: var(--text); font-family: 'IBM Plex Mono', monospace; font-size: 0.85rem; text-decoration: none; }
-        nav .logo { font-size: 1.1rem; font-weight: 600; }
+        nav .logo { font-size: 1.05rem; font-weight: 600; }
         nav .back-link::before { content: '←'; margin-right: 0.5rem; }
         nav a:hover { color: var(--accent); }
 
-        .page { max-width: 1300px; margin: 0 auto; padding: 9rem 2rem 5rem; }
-        .eyebrow, .label { color: var(--accent); font-family: 'IBM Plex Mono', monospace; font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; }
-        .hero { max-width: 850px; margin-bottom: 3rem; }
-        h1 { font-size: clamp(2.6rem, 7vw, 5.2rem); font-weight: 300; line-height: 1.02; margin: 1rem 0 1.5rem; }
-        .hero p { color: var(--text-secondary); font-size: 1.3rem; max-width: 710px; }
-        .tag-row { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 2rem; }
-        .tag { background: white; border: 1px solid var(--border); padding: 0.45rem 0.8rem; font: 0.75rem 'IBM Plex Mono', monospace; }
-
-        .panel { background: white; border: 1px solid var(--border); padding: 1.5rem; }
-        .panel h2 { font-size: 1.6rem; font-weight: 600; margin: 0.4rem 0 1rem; }
+        .label { color: var(--accent); font-family: 'IBM Plex Mono', monospace; font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; }
         .hint { color: var(--text-secondary); font-size: 0.95rem; }
-        button, select { font: 0.78rem 'IBM Plex Mono', monospace; border: 1px solid var(--border); background: var(--secondary); color: var(--text); padding: 0.5rem 0.75rem; cursor: pointer; }
+        button, select { font: 0.76rem 'IBM Plex Mono', monospace; border: 1px solid var(--border); background: var(--secondary); color: var(--text); padding: 0.45rem 0.7rem; cursor: pointer; }
         button:hover { border-color: var(--accent); color: var(--accent); }
-        button.primary { background: var(--primary); color: var(--secondary); border-color: var(--primary); }
-        button.primary:hover { background: var(--accent); border-color: var(--accent); color: white; }
+        button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 
-        .problem { margin-bottom: 1.5rem; }
-        .problem-head { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; justify-content: space-between; }
-        .problem-text { font-size: 1.15rem; margin-top: 0.75rem; }
-        .practice-toggle { font: 0.8rem 'IBM Plex Mono', monospace; display: flex; gap: 0.4rem; align-items: center; cursor: pointer; }
+        /* Workspace: left sidebar | drawing | right sidebar, with the stream table docked under the drawing */
+        .ws { display: grid; grid-template-columns: 260px minmax(0, 1fr) 340px; grid-template-rows: minmax(0, 1fr) 230px; height: calc(100vh - var(--nav-h)); margin-top: var(--nav-h); border-bottom: 1px solid var(--border); }
+        .side { background: var(--panel); overflow-y: auto; padding: 1rem 1.1rem 1.5rem; }
+        .side-left { grid-column: 1; grid-row: 1 / 3; border-right: 1px solid var(--border); }
+        .side-right { grid-column: 3; grid-row: 1 / 3; border-left: 1px solid var(--border); }
+        .side section + section { border-top: 1px solid var(--border); margin-top: 1.1rem; padding-top: 1rem; }
+        .side h1 { font-size: 1.7rem; font-weight: 400; line-height: 1.1; margin: 0.3rem 0 0.2rem; }
+        .side h2 { font-size: 1.35rem; font-weight: 600; margin: 0.25rem 0 0.6rem; }
+        .problem-text { font-size: 1.02rem; margin: 0.4rem 0 0.7rem; }
+        .practice-toggle { font: 0.76rem 'IBM Plex Mono', monospace; display: flex; gap: 0.45rem; align-items: center; cursor: pointer; }
+        #example { width: 100%; margin-top: 0.4rem; }
 
-        .workspace { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 1.5rem; margin-bottom: 1.5rem; }
-        .toolbar { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; margin-bottom: 0.75rem; }
-        .toolbar .label { margin-right: 0.4rem; }
-        #pfd { width: 100%; height: auto; display: block; background-color: var(--secondary); background-image: radial-gradient(var(--border) 1px, transparent 1px); background-size: 20px 20px; border: 1px solid var(--border); touch-action: none; user-select: none; }
-        #pfd .unit rect.body { fill: var(--unit); stroke: var(--text-secondary); stroke-width: 1.5; cursor: grab; }
-        #pfd .unit.selected rect.body { stroke: var(--accent); stroke-width: 3; }
-        #pfd .unit .bar { pointer-events: none; }
-        #pfd .unit text { font: 12px 'IBM Plex Mono', monospace; fill: var(--text); pointer-events: none; }
-        #pfd .unit text.type { font-size: 10px; fill: var(--text-secondary); }
-        #pfd .port { fill: var(--secondary); stroke: var(--accent); stroke-width: 2; cursor: crosshair; }
+        .palette { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; margin-top: 0.5rem; }
+        .palette button { display: flex; flex-direction: column; align-items: center; gap: 0.1rem; padding: 0.35rem 0.2rem 0.4rem; background: var(--secondary); }
+        .palette svg { width: 78px; height: 52px; pointer-events: none; }
+        .palette span { font-size: 0.68rem; }
+
+        .center { grid-column: 2; grid-row: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+        .toolbar { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--border); background: var(--panel); }
+        .seg { display: inline-flex; }
+        .seg button + button { border-left: none; }
+        .seg button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: white; }
+        .status { flex: 1; text-align: right; font: 0.74rem 'IBM Plex Mono', monospace; color: var(--text-secondary); min-width: 12rem; }
+        .status.warn { color: var(--warn); }
+        .stage { flex: 1; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr); gap: 1px; background: var(--border); }
+        .stage.view-split { grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
+        .stage.view-2d #view3d, .stage.view-3d #pfd { display: none; }
+
+        #pfd { width: 100%; height: 100%; display: block; background-color: var(--secondary); background-image: radial-gradient(var(--border) 1px, transparent 1px); background-size: 20px 20px; touch-action: none; user-select: none; }
+        #pfd .sym, .palette .sym { fill: url(#metal); stroke: var(--text); stroke-width: 1.6; stroke-linejoin: round; }
+        #pfd .nozzle, .palette .nozzle { fill: none; stroke: var(--text); stroke-width: 2; }
+        #pfd .detail, .palette .detail { fill: none; stroke: var(--text); stroke-width: 1.2; }
+        #pfd .jacket, .palette .jacket { fill: none; stroke: var(--text-secondary); stroke-width: 1.3; stroke-dasharray: 4 3; }
+        #pfd .liquid, .palette .liquid { opacity: 0.55; }
+        #pfd .symbol { pointer-events: none; }
+        #pfd .inside, .palette .inside { font: 500 11px 'IBM Plex Mono', monospace; fill: var(--text); text-anchor: middle; }
+        #pfd .tagtext { font: 600 11.5px 'IBM Plex Mono', monospace; fill: var(--text); text-anchor: middle; pointer-events: none; }
+        #pfd .hitbox { fill: transparent; cursor: grab; }
+        #pfd .unit.selected .hitbox { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 6 4; }
+        #pfd .port { fill: var(--panel); stroke: var(--accent); stroke-width: 2; cursor: crosshair; }
+        #pfd .port.open { stroke: #dc2626; }
         #pfd .port:hover, #pfd .port.pending { fill: var(--accent); }
-        #pfd .stream path.line { fill: none; stroke: var(--text); stroke-width: 2; }
+        #pfd .stream path.line { fill: none; stroke: var(--text); stroke-width: 1.8; }
         #pfd .stream path.hit { fill: none; stroke: transparent; stroke-width: 12; cursor: pointer; }
         #pfd .stream.selected path.line { stroke: var(--accent); stroke-width: 3; }
-        #pfd .stream text { font: 11px 'IBM Plex Mono', monospace; fill: var(--accent); paint-order: stroke; stroke: var(--secondary); stroke-width: 4px; pointer-events: none; }
+        #pfd .snum path { fill: var(--panel); stroke: var(--text); stroke-width: 1.3; }
+        #pfd .stream.selected .snum path { stroke: var(--accent); fill: var(--accent-light); }
+        #pfd .snum text { font: 600 10px 'IBM Plex Mono', monospace; fill: var(--text); text-anchor: middle; pointer-events: none; }
+        #pfd .stream.selected .snum text { fill: #0a0a0a; }
+        #pfd .sdata { font: 10.5px 'IBM Plex Mono', monospace; fill: var(--accent); paint-order: stroke; stroke: var(--secondary); stroke-width: 4px; pointer-events: none; }
+        #pfd .energy line { stroke: #dc2626; stroke-width: 1.6; stroke-dasharray: 5 3; }
+        #pfd .energy text { font: 10.5px 'IBM Plex Mono', monospace; fill: #dc2626; paint-order: stroke; stroke: var(--secondary); stroke-width: 4px; }
+        #pfd .sheet rect { fill: none; stroke: var(--border); }
+        #pfd .sheet text { font: 9.5px 'IBM Plex Mono', monospace; fill: var(--text-secondary); }
+        #pfd .sheet .title { font-size: 11px; font-weight: 600; fill: var(--text); }
         #pfd marker path { fill: var(--text); }
-        #view3d { display: none; width: 100%; aspect-ratio: 1000 / 520; border: 1px solid var(--border); background: var(--secondary); cursor: grab; position: relative; }
-        #view3d canvas { display: block; width: 100% !important; height: 100% !important; }
-        .is-3d #pfd { display: none; }
-        .is-3d #view3d { display: block; }
-        .is-3d [data-add], .is-3d .toolbar .label { display: none; }
-        .legend { font: 0.75rem 'IBM Plex Mono', monospace; color: var(--text-secondary); display: none; margin-top: 0.5rem; }
-        .is-3d .legend { display: block; }
-        .legend i { display: inline-block; width: 5rem; height: 0.6rem; vertical-align: middle; background: linear-gradient(90deg, #2563eb, #a855f7, #dc2626); margin: 0 0.3rem; }
-        .status { margin-top: 0.6rem; font: 0.8rem 'IBM Plex Mono', monospace; color: var(--text-secondary); }
-        .status.warn { color: var(--warn); }
 
-        .field { margin-bottom: 0.9rem; }
-        .field label { display: block; font-size: 1rem; }
-        .field select { width: 100%; font-size: 0.85rem; }
+        #view3d { position: relative; width: 100%; height: 100%; min-height: 0; overflow: hidden; background: var(--secondary); cursor: grab; }
+        #view3d canvas { display: block; width: 100% !important; height: 100% !important; }
+        .legend3d { position: absolute; left: 0.6rem; bottom: 0.5rem; font: 0.7rem 'IBM Plex Mono', monospace; color: var(--text-secondary); background: color-mix(in srgb, var(--panel) 85%, transparent); padding: 0.3rem 0.5rem; pointer-events: none; }
+        .legend3d i { display: inline-block; width: 4.5rem; height: 0.55rem; vertical-align: middle; background: linear-gradient(90deg, #2563eb, #a855f7, #dc2626); margin: 0 0.3rem; }
+        .loading3d { position: absolute; inset: 0; display: grid; place-items: center; font: 0.8rem 'IBM Plex Mono', monospace; color: var(--text-secondary); }
+
+        .dock { grid-column: 2; grid-row: 2; background: var(--panel); border-top: 1px solid var(--border); overflow: auto; padding: 0.6rem 0.9rem 0.9rem; }
+        .dock-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.35rem; position: sticky; left: 0; }
+        table { border-collapse: collapse; font: 0.76rem 'IBM Plex Mono', monospace; }
+        th, td { padding: 0.32rem 0.6rem; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
+        th[scope="row"] { text-align: left; color: var(--text-secondary); font-weight: 500; position: sticky; left: 0; background: var(--panel); }
+        tr.frac td, tr.frac th { color: var(--text-secondary); }
+        td.selected, th.selected { background: var(--accent-light); color: #0a0a0a; }
+        .snum-btn { padding: 0.15rem 0.5rem; font-weight: 600; }
+
+        .field { margin-bottom: 0.75rem; }
+        .field label { display: block; font-size: 0.98rem; }
+        .field input, .field select { width: 100%; font: 0.85rem 'IBM Plex Mono', monospace; padding: 0.38rem 0.5rem; border: 1px solid var(--border); background: var(--secondary); color: var(--text); }
         .field.adv { border-left: 3px solid var(--accent); padding-left: 0.6rem; }
-        .mode-switch { display: flex; margin-bottom: 1rem; }
+        .mode-switch { display: flex; margin-bottom: 0.9rem; }
         .mode-switch button { flex: 1; }
+        .mode-switch button + button { border-left: none; }
         .mode-switch button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: white; }
-        .field input { width: 100%; font: 0.9rem 'IBM Plex Mono', monospace; padding: 0.4rem 0.5rem; border: 1px solid var(--border); background: var(--secondary); color: var(--text); }
-        .field input:focus { outline: 2px solid var(--accent); }
-        .mini { font: 0.78rem 'IBM Plex Mono', monospace; color: var(--text-secondary); margin: 0.6rem 0; }
+        .mini { font: 0.76rem 'IBM Plex Mono', monospace; color: var(--text-secondary); margin: 0.45rem 0; }
         .mini strong { color: var(--accent); font-weight: 500; }
-        .kv { display: grid; grid-template-columns: 1fr auto; gap: 0.2rem 1rem; font: 0.8rem 'IBM Plex Mono', monospace; margin: 0.5rem 0 1rem; }
+        .kv { display: grid; grid-template-columns: 1fr auto; gap: 0.2rem 1rem; font: 0.76rem 'IBM Plex Mono', monospace; margin: 0.4rem 0 0.9rem; }
         .kv span:nth-child(even) { color: var(--accent); text-align: right; }
 
-        .results-row { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 1.5rem; margin-bottom: 4rem; }
-        .table-wrap { overflow-x: auto; }
-        table { width: 100%; border-collapse: collapse; font: 0.8rem 'IBM Plex Mono', monospace; }
-        th, td { padding: 0.5rem 0.6rem; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
-        th:first-child, td:first-child, th:nth-child(2), td:nth-child(2) { text-align: left; }
-        th { color: var(--text-secondary); font-weight: 500; }
-        tr.selected td { background: var(--accent-light); color: #0a0a0a; }
-
-        .content { max-width: 850px; }
-        .content h2 { font-size: 2.2rem; font-weight: 400; margin-bottom: 1rem; }
-        .content p, .content li { color: var(--text-secondary); font-size: 1.15rem; margin-bottom: 1rem; }
-        .content ul { padding-left: 1.4rem; margin-bottom: 1rem; }
-        .content-section { margin-bottom: 3.5rem; }
-        .highlight { border-left: 4px solid var(--accent); background: white; padding: 1.5rem 2rem; font-size: 1.15rem; margin-top: 1.5rem; }
+        .notes { max-width: 860px; margin: 0 auto; padding: 4rem 2rem 3rem; }
+        .notes h2 { font-size: 2rem; font-weight: 400; margin-bottom: 0.8rem; }
+        .notes p, .notes li { color: var(--text-secondary); font-size: 1.12rem; margin-bottom: 0.8rem; }
+        .notes ul { padding-left: 1.4rem; }
+        .notes section { margin-bottom: 3rem; }
+        .highlight { border-left: 4px solid var(--accent); background: var(--panel); padding: 1.2rem 1.6rem; font-size: 1.1rem; margin-top: 1.2rem; }
         footer { border-top: 1px solid var(--border); padding: 2.5rem 2rem; text-align: center; color: var(--text-secondary); font: 0.8rem 'IBM Plex Mono', monospace; }
 
-        .theme-toggle { position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 20; width: 2.8rem; height: 2.8rem; border: 1px solid var(--primary); border-radius: 50%; background: var(--primary); color: white; padding: 0; font: 1.1rem 'IBM Plex Mono', monospace; cursor: pointer; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14); }
+        .theme-toggle { position: fixed; right: 1rem; bottom: 1rem; z-index: 20; width: 2.6rem; height: 2.6rem; border: 1px solid var(--primary); border-radius: 50%; background: var(--primary); color: white; padding: 0; font: 1.05rem 'IBM Plex Mono', monospace; cursor: pointer; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14); }
         .theme-toggle:hover { background: var(--accent); border-color: var(--accent); color: white; }
-        body.dark-mode { --primary: #f5f5f4; --secondary: #111827; --border: #374151; --text: #f5f5f4; --text-secondary: #cbd5e1; --unit: #1f2937; --warn: #fbbf24; }
+        body.dark-mode { --primary: #f5f5f4; --secondary: #111827; --panel: #1f2937; --border: #374151; --text: #f5f5f4; --text-secondary: #cbd5e1; --warn: #fbbf24; --sym-edge: #374151; --sym-mid: #4b5563; --liquid: #1d4ed8; }
         body.dark-mode nav { background: rgba(17, 24, 39, 0.93); }
-        body.dark-mode .panel, body.dark-mode .tag, body.dark-mode .highlight { background: #1f2937; }
         body.dark-mode .theme-toggle { background: #f5f5f4; color: #111827; }
 
-        @media (max-width: 960px) {
-            .workspace, .results-row { grid-template-columns: 1fr; }
+        @media (max-width: 1100px) {
+            .ws { grid-template-columns: 230px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) 230px auto; height: auto; min-height: calc(100vh - var(--nav-h)); }
+            .center { height: 70vh; }
+            .side-right { grid-column: 1 / 3; grid-row: 3; border-left: none; border-top: 1px solid var(--border); }
         }
         @media (max-width: 760px) {
-            nav .container, .page { padding-left: 1.25rem; padding-right: 1.25rem; }
-            nav .logo { font-size: 0.9rem; }
+            .ws { display: block; }
+            .center { height: 75vh; }
+            .side-left { border-right: none; border-bottom: 1px solid var(--border); }
+            .dock { max-height: 320px; }
         }
     </style>
 </head>
@@ -132,99 +160,88 @@
         </div>
     </nav>
 
-    <main class="page">
-        <header class="hero">
-            <div class="eyebrow">Project 04 / Process Simulation</div>
-            <h1>Process flow diagram workspace</h1>
-            <p>Build a flowsheet from feeds, mixers, splitters, heaters, reactors and separators, connect the streams, and watch the material and energy balances solve, recycle loops included.</p>
-            <div class="tag-row">
-                <span class="tag">Material Balances</span>
-                <span class="tag">Energy Balances</span>
-                <span class="tag">Recycle &amp; Purge</span>
-                <span class="tag">JavaScript</span>
-            </div>
-        </header>
+    <main class="ws" aria-label="Process flow diagram workspace">
+        <aside class="side side-left" aria-label="Problem and equipment">
+            <section>
+                <div class="label">Project 04 / Process Simulation</div>
+                <h1>PFD workspace</h1>
+            </section>
+            <section aria-labelledby="problem-title">
+                <label class="label" for="example">Practice problem</label>
+                <select id="example"></select>
+                <h2 id="problem-title" style="margin-top:0.7rem">Choose a scenario</h2>
+                <p class="problem-text" id="problem-text"></p>
+                <label class="practice-toggle"><input type="checkbox" id="practice"> Practice mode (hide answers)</label>
+            </section>
+            <section aria-label="Add equipment">
+                <div class="label">Equipment</div>
+                <div class="palette" id="palette" role="toolbar" aria-label="Add unit operations"></div>
+                <p class="hint" style="margin-top:0.7rem">Click an outlet port (right) then an inlet port (left) to draw a stream. Red ports are unconnected. Delete removes the selection.</p>
+            </section>
+        </aside>
 
-        <section class="panel problem" aria-labelledby="problem-title">
-            <div class="problem-head">
-                <div>
-                    <div class="label">Practice problem</div>
-                    <h2 id="problem-title">Choose a scenario</h2>
+        <div class="center">
+            <div class="toolbar">
+                <div class="seg" role="group" aria-label="View">
+                    <button type="button" data-view="2d" aria-pressed="true">2D</button><button type="button" data-view="3d" aria-pressed="false">3D</button><button type="button" data-view="split" aria-pressed="false">Split</button>
                 </div>
-                <div class="toolbar" style="margin:0">
-                    <label class="label" for="example">Load</label>
-                    <select id="example"></select>
-                    <label class="practice-toggle"><input type="checkbox" id="practice"> Practice mode (hide answers)</label>
-                </div>
+                <button type="button" id="clear">Clear sheet</button>
+                <div class="status" id="status" aria-live="polite"></div>
             </div>
-            <p class="problem-text" id="problem-text"></p>
-        </section>
-
-        <section class="workspace" aria-label="Flowsheet workspace">
-            <div class="panel" id="canvas-panel">
-                <div class="toolbar" role="toolbar" aria-label="Add unit operations">
-                    <button type="button" class="primary" id="toggle-3d" aria-pressed="false">View in 3D</button>
-                    <span class="label">Add</span>
-                    <button type="button" data-add="feed">Feed</button>
-                    <button type="button" data-add="mixer">Mixer</button>
-                    <button type="button" data-add="splitter">Splitter</button>
-                    <button type="button" data-add="heater">Heater / Cooler</button>
-                    <button type="button" data-add="reactor">Reactor</button>
-                    <button type="button" data-add="separator">Separator</button>
-                    <button type="button" data-add="product">Product</button>
-                    <button type="button" id="clear">Clear sheet</button>
-                </div>
-                <svg id="pfd" viewBox="0 0 1000 520" role="img" aria-label="Process flow diagram. Drag units to move them; click an outlet port, then an inlet port, to draw a stream.">
+            <div class="stage view-2d" id="stage">
+                <svg id="pfd" viewBox="0 0 1000 520" role="img" aria-label="Process flow diagram. Drag equipment to move it; click an outlet port, then an inlet port, to draw a stream.">
                     <defs>
                         <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker>
+                        <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:#dc2626"/></marker>
+                        <linearGradient id="metal" x1="0" x2="1"><stop offset="0" style="stop-color:var(--sym-edge)"/><stop offset="0.45" style="stop-color:var(--sym-mid)"/><stop offset="1" style="stop-color:var(--sym-edge)"/></linearGradient>
+                        <pattern id="mesh" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0,0 L4,4 M4,0 L0,4" style="stroke:var(--text-secondary);stroke-width:0.7"/></pattern>
                     </defs>
+                    <g id="sheet-layer"></g>
                     <g id="streams-layer"></g>
                     <g id="units-layer"></g>
                 </svg>
-                <div id="view3d" aria-label="3D view of the flowsheet. Drag to orbit, scroll to zoom, click equipment to inspect it."></div>
-                <div class="legend">Drag to orbit · scroll to zoom · click equipment to inspect · pipe colour = temperature: 20 °C<i></i>200 °C · pipe thickness = flow</div>
-                <div class="status" id="status" aria-live="polite"></div>
-            </div>
-
-            <aside class="panel" id="inspector" aria-live="polite"></aside>
-        </section>
-
-        <section class="results-row">
-            <div class="panel">
-                <div class="label">Stream table</div>
-                <div class="table-wrap">
-                    <table>
-                        <thead><tr><th>Stream</th><th>From → To</th><th>Total mol/h</th><th>A</th><th>B</th><th>C</th><th>T °C</th></tr></thead>
-                        <tbody id="stream-table"></tbody>
-                    </table>
+                <div id="view3d" aria-label="3D view of the flowsheet. Drag to orbit, scroll to zoom, click equipment to inspect it.">
+                    <div class="legend3d">Drag to orbit · scroll to zoom · pipe colour = T: 20 °C<i></i>200 °C · thickness = flow</div>
                 </div>
             </div>
-            <div class="panel">
-                <div class="label">Overall balance</div>
-                <div class="kv" id="summary"></div>
-            </div>
+        </div>
+
+        <section class="dock" aria-label="Stream table">
+            <div class="dock-head"><div class="label">Stream table</div><span class="mini">Click a stream number to inspect it</span></div>
+            <table><tbody id="stream-table"></tbody></table>
         </section>
 
-        <div class="content">
-            <section class="content-section">
-                <h2>How to use it</h2>
-                <ul>
-                    <li>Add units from the toolbar and drag them where you want them.</li>
-                    <li>Click an outlet port (right side), then an inlet port (left side), to draw a stream. Click a stream or unit to inspect it; press Delete to remove it.</li>
-                    <li>Each unit has <em>Simple</em> settings (for a reactor: conversion or extent of reaction) and <em>Advanced</em> settings (rate law with Arrhenius temperature dependence, CSTR vs PFR, adiabatic vs isothermal, heat of reaction; heat gain or loss on mixers; duty-specified heaters). Advanced inputs are marked with a teal bar.</li>
-                    <li>Select a unit to change its inputs. The flowsheet re-solves on every change.</li>
-                    <li>Press <em>View in 3D</em> to see the same flowsheet as plant equipment. Pipe colour shows stream temperature and pipe thickness shows flow, so a hot recycle or a large purge stands out at a glance.</li>
-                    <li>Turn on practice mode to hide the answers, work the balance by hand, then turn it off to check yourself.</li>
-                </ul>
+        <aside class="side side-right" aria-label="Inspector and balances">
+            <section id="inspector" aria-live="polite"></section>
+            <section>
+                <div class="label">Overall balance</div>
+                <div class="kv" id="summary"></div>
             </section>
-            <section class="content-section">
-                <h2>The model</h2>
-                <p>Three components, A, B and C, with constant heat capacities of 75, 110 and 30 J/(mol·K). The reactor converts A to B (A → B). In simple mode you set the conversion or the extent of reaction ξ. In advanced mode the conversion can come from a first-order rate law, r = k(T)·C<sub>A</sub>, with k following Arrhenius: in a CSTR, X = kτ(1 − X); in a PFR, dX/dτ = k(1 − X). An isothermal reactor reports the duty ξ·ΔH needed to hold temperature; an adiabatic one keeps that heat, so the outlet temperature rises (exothermic) or falls (endothermic), which feeds back into k. Heaters set an outlet temperature and report the sensible heat duty. Mixers find the outlet temperature from an enthalpy balance. Separators send a set fraction of each component overhead.</p>
-                <p>The flowsheet is solved sequentially, one unit after another, and repeated until every stream stops changing. Recycle loops are sped up with Wegstein acceleration, the same method commercial simulators use for tear streams, which typically converges a recycle with purge in a few dozen passes instead of several hundred.</p>
-                <div class="highlight">This is a learning tool with ideal, constant-property models. It is not intended for equipment sizing, safety decisions, or production design.</div>
-            </section>
-        </div>
+        </aside>
     </main>
+
+    <div class="notes">
+        <section>
+            <h2>How to use it</h2>
+            <ul>
+                <li>Pick a practice problem on the left, or clear the sheet and build your own from the equipment palette. Drag equipment to arrange it.</li>
+                <li>Click an outlet port (right side of a symbol), then an inlet port (left side), to draw a stream. Click a stream or unit to inspect it; press Delete to remove it.</li>
+                <li>Each unit has <em>Simple</em> settings (for a reactor: conversion or extent of reaction) and <em>Advanced</em> settings (rate law with Arrhenius temperature dependence, CSTR vs PFR, adiabatic vs isothermal, heat of reaction; heat gain or loss on mixers; duty-specified heaters). Advanced inputs are marked with a teal bar.</li>
+                <li>Switch between 2D, 3D and Split views. In 3D, pipe colour shows stream temperature, pipe thickness shows flow, and the beads moving along each pipe show flow direction. CSTR liquid takes the outlet temperature colour; a PFR tube is shaded along its length by its temperature profile.</li>
+                <li>Turn on practice mode to hide the answers, work the balance by hand, then turn it off to check yourself.</li>
+            </ul>
+        </section>
+        <section>
+            <h2>Drawing conventions</h2>
+            <p>The 2D sheet follows common textbook PFD conventions: stream numbers in diamonds on each line, equipment tags (E- exchangers, R- reactors, V- vessels, MIX-/TEE- for mixers and splitters, as simulators like HYSYS name them), a circle-and-zigzag exchanger symbol, vessels with elliptical heads, and energy streams drawn as dashed red arrows labelled with the duty. The stream table prints one column per stream, as on a printed PFD.</p>
+        </section>
+        <section>
+            <h2>The model</h2>
+            <p>Three components, A, B and C, with constant heat capacities of 75, 110 and 30 J/(mol·K). The reactor converts A to B (A → B). In simple mode you set the conversion or the extent of reaction ξ. In advanced mode the conversion can come from a first-order rate law, r = k(T)·C<sub>A</sub>, with k following Arrhenius: in a CSTR, X = kτ(1 − X); in a PFR, dX/dτ = k(1 − X). An isothermal reactor reports the duty ξ·ΔH needed to hold temperature; an adiabatic one keeps that heat, so the outlet temperature rises (exothermic) or falls (endothermic), which feeds back into k.</p>
+            <p>The flowsheet is solved sequentially, one unit after another, and repeated until every stream stops changing. Recycle loops are sped up with Wegstein acceleration, the same method commercial simulators use for tear streams.</p>
+            <div class="highlight">This is a learning tool with ideal, constant-property models. It is not intended for equipment sizing, safety decisions, or production design.</div>
+        </section>
+    </div>
 
     <footer>© 2026 William 'Liam' Saunders · Chemical Engineering</footer>
 
@@ -242,7 +259,7 @@
             const isDark = !document.body.classList.contains('dark-mode');
             localStorage.setItem('portfolio-theme', isDark ? 'dark' : 'light');
             updateTheme(isDark);
-            if (view3d) build3D();
+            if (view !== '2d') queue3D();
         });
 
         // --- solver --- (pure functions; no DOM, so it can be tested on its own)
@@ -314,13 +331,16 @@
                 const Tout = xi => adiabatic && xi > 0 ? s.T - xi * dH / heatCap(outlet(xi)) : s.T;
                 const k = T => Math.max(0, Number(p.k)) * Math.exp(-Number(p.Ea) * 1000 / 8.314 * (1 / (T + 273.15) - 1 / 298.15));
                 const tau = Math.max(0, Number(p.tau) || 0);
-                let X;
+                let X, profile;
                 if (p.spec === 1) X = nA > 0 ? Math.min(1, Math.max(0, Number(p.xi) || 0) / nA) : 0;
                 else if (p.spec !== 2) X = clamp01(p.X);
                 else if (p.type === 1) {
                     // PFR: dX/dτ = k(T)(1 − X), stepped with the exact constant-k update so large k stays stable.
-                    X = 0;
-                    for (let i = 0, h = tau / 400; i < 400; i++) X += (1 - X) * (1 - Math.exp(-h * k(Tout(nA * X))));
+                    X = 0; profile = [Tout(0)];
+                    for (let i = 0, h = tau / 400; i < 400; i++) {
+                        X += (1 - X) * (1 - Math.exp(-h * k(Tout(nA * X))));
+                        if (i % 20 === 19) profile.push(Tout(nA * X));
+                    }
                 } else {
                     // CSTR: X = k(T) τ (1 − X). Bisection on X in [0, 1].
                     // shortcut: finds one steady state; adiabatic exothermic CSTRs can have several (ignition/extinction).
@@ -332,7 +352,7 @@
                 const info = [['Extent ξ', `${xi.toFixed(2)} mol/h`], ['Conversion of A', `${(100 * X).toFixed(1)}%`], ['Outlet T', `${T.toFixed(1)} °C`]];
                 if (p.spec === 2) info.push(['k at outlet T', `${k(T).toPrecision(3)} 1/h`], ['Damköhler kτ', k(T) * tau < 100 ? (k(T) * tau).toFixed(2) : '>100']);
                 if (p.spec === 1 && Number(p.xi) > nA + 1e-9) info.push(['Note', 'ξ capped: not enough A']);
-                return { outs: [{ ...outlet(xi), T }], Q: adiabatic ? 0 : xi * dH / 3.6e6, info };
+                return { outs: [{ ...outlet(xi), T }], Q: adiabatic ? 0 : xi * dH / 3.6e6, info, profile };
             },
             separator: (p, s) => {
                 const r = [p.rA, p.rB, p.rC].map(clamp01);
@@ -408,7 +428,7 @@
                 units: [
                     ['f1', 'feed', 'Feed 1', 60, 120, { F: 100, xA: 1, xB: 0, xC: 0, T: 20 }],
                     ['f2', 'feed', 'Feed 2', 60, 320, { F: 60, xA: 0, xB: 0.5, xC: 0.5, T: 90 }],
-                    ['m', 'mixer', 'M-101', 400, 220, {}],
+                    ['m', 'mixer', 'MIX-101', 400, 220, {}],
                     ['p', 'product', 'Blend', 740, 220, {}]
                 ],
                 streams: [['f1', 0, 'm', 0], ['f2', 0, 'm', 1], ['m', 0, 'p', 0]]
@@ -419,7 +439,7 @@
                 units: [
                     ['f', 'feed', 'Feed', 40, 220, { F: 100, xA: 0.5, xB: 0, xC: 0.5, T: 25 }],
                     ['h', 'heater', 'E-101', 280, 220, { T: 150 }],
-                    ['s', 'splitter', 'Split', 520, 220, { f: 0.3 }],
+                    ['s', 'splitter', 'TEE-101', 520, 220, { f: 0.3 }],
                     ['p1', 'product', 'Product 1', 790, 120, {}],
                     ['p2', 'product', 'Product 2', 790, 330, {}]
                 ],
@@ -430,10 +450,10 @@
                 text: '100 mol/h of feed (98% A, 2% inert C) is mixed with recycle and fed to a reactor with 40% single-pass conversion of A → B. The separator sends 95% of A, 2% of B and all of C overhead. 5% of the overhead is purged; the rest is recycled. Find the recycle flow, the purge composition, and the overall conversion of A.',
                 units: [
                     ['f', 'feed', 'Fresh feed', 20, 260, { F: 100, xA: 0.98, xB: 0, xC: 0.02, T: 25 }],
-                    ['m', 'mixer', 'M-101', 180, 260, {}],
+                    ['m', 'mixer', 'MIX-101', 180, 260, {}],
                     ['r', 'reactor', 'R-101', 340, 260, { X: 0.4, dH: -50 }],
                     ['sep', 'separator', 'V-101', 500, 260, { rA: 0.95, rB: 0.02, rC: 1 }],
-                    ['sp', 'splitter', 'Purge split', 680, 150, { f: 0.05 }],
+                    ['sp', 'splitter', 'TEE-101', 680, 150, { f: 0.05 }],
                     ['purge', 'product', 'Purge', 860, 70, {}],
                     ['prod', 'product', 'Product B', 860, 360, {}]
                 ],
@@ -452,21 +472,33 @@
             { title: 'Blank sheet', text: 'Build your own flowsheet from the toolbar.', units: [], streams: [] }
         ];
 
-        const W = 120, H = 64;
+        const W = 120, H = 80; // equipment footprint on the 1000 × 520 sheet
         const svg = document.getElementById('pfd');
         const unitsLayer = document.getElementById('units-layer');
         const streamsLayer = document.getElementById('streams-layer');
-        let units = [], streams = [], nextId = 1, selected = null, pending = null, solution = null, advanced = false;
+        let units = [], streams = [], nextId = 1, selected = null, pending = null, solution = null, advanced = false, sheetTitle = '';
         const practice = document.getElementById('practice');
         const fmt = (v, d = 1) => (Math.abs(v) < 5e-7 ? 0 : v).toFixed(d);
         const hidden = () => practice.checked;
         const unitById = id => units.find(u => u.id === id);
-        const streamName = s => `S${streams.indexOf(s) + 1}`;
+        const streamName = s => String(streams.indexOf(s) + 1);
         const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+        const isPFR = u => u.type === 'reactor' && u.p.spec === 2 && u.p.type === 1;
+        const isConnected = (u, side, i) => streams.some(s => side === 'ins' ? s.to[0] === u.id && s.to[1] === i : s.from[0] === u.id && s.from[1] === i);
 
+        // Blue → violet → red for 20 → 200 °C; used by both the 2D liquid fills and the 3D pipes.
+        function tempRGB(T) {
+            const t = Math.min(1, Math.max(0, (T - 20) / 180));
+            const [a, b, f] = t < 0.5 ? [[37, 99, 235], [168, 85, 247], t * 2] : [[168, 85, 247], [220, 38, 38], t * 2 - 1];
+            return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * f)).join(',')})`;
+        }
+
+        // Where ports sit on each symbol, as fractions of the footprint height (default: evenly spaced).
+        const PORT_Y = { separator: { outs: [0.06, 0.94] }, reactor: { ins: [0.3], outs: [0.75] }, splitter: { outs: [0.3, 0.7] }, mixer: { ins: [0.25, 0.5, 0.75] } };
         function portPos(u, side, i) {
             const list = TYPES[u.type][side];
-            return [u.x + (side === 'ins' ? 0 : W), u.y + H * (i + 1) / (list.length + 1)];
+            const f = isPFR(u) ? 0.5 : PORT_Y[u.type]?.[side]?.[i] ?? (i + 1) / (list.length + 1);
+            return [u.x + (side === 'ins' ? 0 : W), u.y + H * f];
         }
 
         function streamPath(s) {
@@ -481,69 +513,164 @@
             } else {
                 // Backward stream (recycle): route around the flowsheet, above or below.
                 const tops = units.map(u => u.y), bottoms = units.map(u => u.y + H);
-                const yr = y1 < 260 ? Math.max(12, Math.min(...tops) - 24) : Math.min(508, Math.max(...bottoms) + 24);
+                const yr = y1 < 260 ? Math.max(12, Math.min(...tops) - 24) : Math.min(470, Math.max(...bottoms) + 34);
                 pts = [[x1, y1], [x1 + 18, y1], [x1 + 18, yr], [x2 - 18, yr], [x2 - 18, y2], [x2, y2]];
                 lx = (x1 + x2) / 2; ly = yr;
             }
             return { pts, d: 'M' + pts.map(p => p.join(',')).join(' L'), lx, ly };
         }
 
+        // Textbook-style PFD symbol for one unit (line art, no events). Also used for the palette icons.
+        function symbol(u) {
+            const r = solution && solution.results.get(u.id);
+            const x = u.x, y = u.y, cx = x + W / 2, cy = y + H / 2;
+            const line = pts => `<polyline class="nozzle" points="${pts.map(p => p.map(v => v.toFixed(1)).join(',')).join(' ')}"/>`;
+            const P = (side, i) => portPos(u, side, i);
+            const fluid = r && !hidden() ? tempRGB(r.outs[0]?.T ?? r.inlet.T) : 'var(--liquid)';
+            // Vertical vessel with 2:1 elliptical heads.
+            const vessel = (hw, top, bot, hd) => `M${cx - hw},${top + hd} A${hw},${hd} 0 0 1 ${cx + hw},${top + hd} V${bot - hd} A${hw},${hd} 0 0 1 ${cx - hw},${bot - hd} Z`;
+            const clip = (d, inner) => `<clipPath id="c${u.id}"><path d="${d}"/></clipPath><g clip-path="url(#c${u.id})">${inner}</g>`;
+            switch (u.type) {
+                case 'feed': case 'product': {
+                    const x0 = x + 10, x1 = x + W - 28, x2 = x + W - 10;
+                    const name = u.name.length > 11 ? u.name.slice(0, 10) + '…' : u.name;
+                    const noz = u.type === 'feed' ? line([[x2, cy], P('outs', 0)]) : line([P('ins', 0), [x0, cy]]);
+                    return `${noz}<path class="sym" d="M${x0},${cy - 15} H${x1} L${x2},${cy} L${x1},${cy + 15} H${x0} Z"/><text class="inside" x="${(x0 + x1) / 2 + 4}" y="${cy + 4}">${esc(name)}</text>`;
+                }
+                case 'mixer': {
+                    const bx = x + 40, ax = x + 80;
+                    return TYPES.mixer.ins.map((_, i) => { const p = P('ins', i); return line([p, [bx, p[1]]]); }).join('') + line([[ax, cy], P('outs', 0)]) +
+                        `<path class="sym" d="M${bx},${y + 12} L${ax},${cy} L${bx},${y + H - 12} Z"/>`;
+                }
+                case 'splitter': {
+                    const ax = x + 40, bx = x + 80;
+                    return line([P('ins', 0), [ax, cy]]) + [0, 1].map(i => { const p = P('outs', i); return line([[bx, p[1]], p]); }).join('') +
+                        `<path class="sym" d="M${ax},${cy} L${bx},${y + 12} L${bx},${y + H - 12} Z"/>`;
+                }
+                case 'heater': {
+                    const tone = r && !hidden() && r.Q ? (r.Q > 0 ? '#dc2626' : '#2563eb') : 'var(--text)';
+                    return line([P('ins', 0), [cx - 22, cy]]) + line([[cx + 22, cy], P('outs', 0)]) +
+                        `<circle class="sym" cx="${cx}" cy="${cy}" r="22" style="stroke:${tone}"/>` +
+                        `<polyline class="detail" points="${cx - 22},${cy} ${cx - 14},${cy - 10} ${cx - 6},${cy + 10} ${cx + 2},${cy - 10} ${cx + 10},${cy + 10} ${cx + 22},${cy}"/>`;
+                }
+                case 'reactor': {
+                    if (isPFR(u)) {
+                        const prof = r && !hidden() ? (r.profile || [r.outs[0].T]) : null;
+                        const fill = prof ? `url(#pf${u.id})` : 'url(#metal)';
+                        const grad = prof ? `<linearGradient id="pf${u.id}" x1="0" x2="1">${prof.map((T, i) => `<stop offset="${prof.length > 1 ? i / (prof.length - 1) : 0}" stop-color="${tempRGB(T)}"/>`).join('')}</linearGradient>` : '';
+                        return grad + line([P('ins', 0), [x + 16, cy]]) + line([[x + W - 16, cy], P('outs', 0)]) +
+                            `<rect class="sym" x="${x + 16}" y="${cy - 13}" width="${W - 32}" height="26" rx="13" style="fill:${fill}"/>` +
+                            [-6, 0, 6].map(d => `<line class="detail" x1="${x + 28}" y1="${cy + d}" x2="${x + W - 28}" y2="${cy + d}" style="opacity:.5"/>`).join('') +
+                            `<line class="detail" x1="${x + 26}" y1="${cy - 13}" x2="${x + 26}" y2="${cy + 13}"/><line class="detail" x1="${x + W - 26}" y1="${cy - 13}" x2="${x + W - 26}" y2="${cy + 13}"/>`;
+                    }
+                    // Jacketed, agitated CSTR.
+                    const hw = 26, top = y + 16, bot = y + H - 6, hd = 8, body = vessel(hw, top, bot, hd);
+                    return line([P('ins', 0), [cx - hw, P('ins', 0)[1]]]) + line([[cx + hw, P('outs', 0)[1]], P('outs', 0)]) +
+                        `<path class="jacket" d="M${cx - hw - 5},${top + 22} V${bot - hd} A${hw + 5},${hd + 5} 0 0 0 ${cx + hw + 5},${bot - hd} V${top + 22}"/>` +
+                        `<path class="sym" d="${body}"/>` + clip(body, `<rect class="liquid" x="${cx - hw}" y="${y + 34}" width="${2 * hw}" height="${H}" style="fill:${fluid}"/>`) +
+                        `<path class="detail" d="${body}"/>` +
+                        `<rect class="sym" x="${cx - 7}" y="${y + 1}" width="14" height="9" rx="2"/><line class="detail" x1="${cx}" y1="${y + 10}" x2="${cx}" y2="${y + 56}"/>` +
+                        `<path class="detail" style="stroke-width:2.4" d="M${cx - 12},${y + 56} H${cx + 12} M${cx - 9},${y + 42} H${cx + 9}"/>`;
+                }
+                case 'separator': {
+                    // Flash drum: vapour off the top, liquid off the bottom, mesh demister pad.
+                    const hw = 20, top = y + 12, bot = y + H - 12, hd = 9, body = vessel(hw, top, bot, hd);
+                    const [o0, o1] = [P('outs', 0), P('outs', 1)];
+                    return line([P('ins', 0), [cx - hw, cy]]) + line([[cx, top], [cx, o0[1]], o0]) + line([[cx, bot], [cx, o1[1]], o1]) +
+                        `<path class="sym" d="${body}"/>` + clip(body, `<rect class="liquid" x="${cx - hw}" y="${y + 50}" width="${2 * hw}" height="${H}" style="fill:${fluid}"/>`) +
+                        `<rect x="${cx - hw}" y="${y + 24}" width="${2 * hw}" height="6" style="fill:url(#mesh);stroke:var(--text);stroke-width:0.8"/>` +
+                        `<path class="detail" d="${body}"/><line class="detail" x1="${cx - hw}" y1="${y + 50}" x2="${cx + hw}" y2="${y + 50}" style="stroke-dasharray:3 2"/>`;
+                }
+            }
+            return '';
+        }
+
         function render() {
-            if (view3d) build3D();
+            if (view !== '2d') queue3D();
+            const sheet = document.getElementById('sheet-layer');
+            sheet.innerHTML = `<g class="sheet"><rect x="3" y="3" width="994" height="514"/><rect x="776" y="480" width="218" height="34"/>
+                <text class="title" x="784" y="494">PROCESS FLOW DIAGRAM</text><text x="784" y="508">${esc(sheetTitle || 'Untitled')}</text></g>`;
+
             streamsLayer.innerHTML = streams.map(s => {
                 const { pts, d, lx, ly } = streamPath(s);
                 const f = solution && solution.flow.get(s.id);
                 const total = f ? f.n[0] + f.n[1] + f.n[2] : 0;
                 const span = Math.abs(pts[pts.length - 1][0] - pts[0][0]);
-                const label = streamName(s) + (f && !hidden() && span > 150 ? ` · ${fmt(total)} mol/h · ${fmt(f.T)}°C` : '');
+                const data = f && !hidden() && span > 140 ? `<text class="sdata" x="${lx + 12}" y="${ly - 8}">${fmt(total)} mol/h · ${fmt(f.T)} °C</text>` : '';
                 return `<g class="stream${selected === s.id ? ' selected' : ''}" data-stream="${s.id}">
                     <path class="line" d="${d}" marker-end="url(#arrow)"/><path class="hit" d="${d}"/>
-                    <text x="${lx}" y="${ly - 6}" text-anchor="middle">${label}</text></g>`;
+                    <g class="snum"><path d="M${lx},${ly - 9} L${lx + 10},${ly} L${lx},${ly + 9} L${lx - 10},${ly} Z"/><text x="${lx}" y="${ly + 3.5}">${streamName(s)}</text></g>${data}</g>`;
             }).join('');
 
             unitsLayer.innerHTML = units.map(u => {
                 const t = TYPES[u.type];
+                const r = solution && solution.results.get(u.id);
+                const cx = u.x + W / 2;
                 const ports = ['ins', 'outs'].map(side => t[side].map((name, i) => {
                     const [px, py] = portPos(u, side, i);
-                    const isPending = pending && side === 'outs' && pending[0] === u.id && pending[1] === i;
-                    return `<circle class="port${isPending ? ' pending' : ''}" cx="${px}" cy="${py}" r="6" data-unit="${u.id}" data-side="${side}" data-port="${i}"><title>${t.name}: ${name}</title></circle>`;
+                    const cls = (pending && side === 'outs' && pending[0] === u.id && pending[1] === i ? ' pending' : '') + (u.type !== 'mixer' && !isConnected(u, side, i) ? ' open' : '');
+                    return `<circle class="port${cls}" cx="${px}" cy="${py}" r="4.5" data-unit="${u.id}" data-side="${side}" data-port="${i}"><title>${esc(u.name)}: ${name}</title></circle>`;
                 }).join('')).join('');
-                return `<g class="unit${selected === u.id ? ' selected' : ''}">
-                    <rect class="body" x="${u.x}" y="${u.y}" width="${W}" height="${H}" rx="6" data-unit="${u.id}"/>
-                    <rect class="bar" x="${u.x}" y="${u.y}" width="${W}" height="6" rx="3" fill="${t.color}"/>
-                    <text x="${u.x + W / 2}" y="${u.y + 30}" text-anchor="middle">${esc(u.name)}</text>
-                    <text class="type" x="${u.x + W / 2}" y="${u.y + 48}" text-anchor="middle">${t.name}</text>${ports}</g>`;
+                // HYSYS-style energy stream: dashed red arrow into the unit (heat added) or out of it (heat removed).
+                let energy = '';
+                if (r && r.Q !== undefined && (u.type === 'heater' || Math.abs(r.Q) > 1e-9)) {
+                    const ex = cx + 34, y0 = u.y + H + 22, y1 = u.y + H - 8;
+                    const [from, to] = r.Q >= 0 ? [y0, y1] : [y1, y0];
+                    energy = `<g class="energy"><line x1="${ex}" y1="${from}" x2="${ex}" y2="${to}" marker-end="url(#arrow-red)"/><text x="${ex + 5}" y="${y0 - 2}">Q ${hidden() ? '?' : fmt(r.Q, 1) + ' kW'}</text></g>`;
+                }
+                const tag = u.type === 'feed' || u.type === 'product' ? '' : `<text class="tagtext" x="${cx}" y="${u.y + H + 14}">${esc(u.name)}</text>`;
+                return `<g class="unit${selected === u.id ? ' selected' : ''}"><g class="symbol">${symbol(u)}</g>${energy}${tag}
+                    <rect class="hitbox" x="${u.x}" y="${u.y}" width="${W}" height="${H}" rx="4" data-unit="${u.id}"><title>${esc(u.name)} (${t.name})</title></rect>${ports}</g>`;
             }).join('');
         }
 
-        // --- 3D view: the same units and streams, drawn as equipment with Three.js (loaded on first use) ---
-        let view3d = false, T3 = null;
-        const S3 = 0.1, PIPE_Y = 1.6; // 2D px -> 3D units; pipe rack height
+        // --- 3D view: the same units and streams, drawn as plant equipment with Three.js (loaded on first use) ---
+        let view = '2d', T3 = null, queued3D = false;
+        const S3 = 0.1, PIPE_Y = 1.6; // 2D px → metres-ish; pipe rack height
+        function queue3D() {
+            // Coalesce rebuilds to one per frame so dragging in split view stays smooth.
+            if (queued3D || !T3) return;
+            queued3D = true;
+            requestAnimationFrame(() => { queued3D = false; build3D(); });
+        }
 
         async function init3D() {
             const THREE = await import('three');
             const { OrbitControls } = await import('three/addons/controls/OrbitControls.js');
+            const { RoomEnvironment } = await import('three/addons/environments/RoomEnvironment.js');
             const box = document.getElementById('view3d');
             const renderer = new THREE.WebGLRenderer({ antialias: true });
             renderer.setPixelRatio(Math.min(2, window.devicePixelRatio));
-            box.appendChild(renderer.domElement);
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            renderer.toneMapping = THREE.ACESFilmicToneMapping;
+            box.prepend(renderer.domElement);
             const scene = new THREE.Scene();
-            const camera = new THREE.PerspectiveCamera(40, 1000 / 520, 0.5, 1000);
-            camera.position.set(50, 55, 95);
+            scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+            const camera = new THREE.PerspectiveCamera(38, 2, 0.5, 1000);
+            camera.position.set(50, 46, 88);
             const controls = new OrbitControls(camera, renderer.domElement);
-            controls.target.set(50, 0, 26);
+            controls.target.set(50, 3, 26);
             controls.enableDamping = true;
             controls.maxPolarAngle = Math.PI / 2.05;
-            scene.add(new THREE.HemisphereLight(0xffffff, 0x444444, 1.6));
-            const sun = new THREE.DirectionalLight(0xffffff, 1.6);
-            sun.position.set(30, 80, 50);
-            scene.add(sun);
-            const grid = new THREE.GridHelper(120, 60, 0x9ca3af, 0x9ca3af);
-            grid.position.set(50, 0, 26);
-            grid.material.opacity = 0.35; grid.material.transparent = true;
-            scene.add(grid);
+            scene.add(new THREE.HemisphereLight(0xffffff, 0x777777, 0.5));
+            const sun = new THREE.DirectionalLight(0xffffff, 2.2);
+            sun.position.set(25, 60, 55);
+            sun.target.position.set(50, 0, 26);
+            sun.castShadow = true;
+            sun.shadow.mapSize.set(2048, 2048);
+            Object.assign(sun.shadow.camera, { left: -70, right: 70, top: 70, bottom: -70, near: 1, far: 200 });
+            sun.shadow.bias = -0.0004;
+            scene.add(sun, sun.target);
+            const ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshStandardMaterial({ color: 0xd6d3d1, roughness: 0.95 }));
+            ground.rotation.x = -Math.PI / 2;
+            ground.position.set(50, 0, 26);
+            ground.receiveShadow = true;
+            const pad = new THREE.GridHelper(110, 22, 0x9ca3af, 0x9ca3af);
+            pad.position.set(50, 0.02, 26);
+            pad.material.transparent = true; pad.material.opacity = 0.25;
             const plant = new THREE.Group();
-            scene.add(plant);
+            scene.add(ground, pad, plant);
 
             const resize = () => {
                 const w = box.clientWidth, h = box.clientHeight;
@@ -553,7 +680,7 @@
             };
             new ResizeObserver(resize).observe(box);
 
-            // Click (not drag) on equipment selects it, same as clicking it in 2D.
+            // Click (not drag) on equipment or a pipe selects it, same as in 2D.
             const ray = new THREE.Raycaster(), down = { x: 0, y: 0 };
             renderer.domElement.addEventListener('pointerdown', e => { down.x = e.clientX; down.y = e.clientY; });
             renderer.domElement.addEventListener('pointerup', e => {
@@ -565,110 +692,309 @@
                 solveAndShow();
             });
 
+            const clock = new THREE.Clock();
             (function loop() {
                 requestAnimationFrame(loop);
-                if (!view3d) return;
+                const dt = Math.min(0.1, clock.getDelta()), t = clock.elapsedTime;
+                if (view === '2d' || !T3) return;
+                T3.spinners.forEach(s => { s.rotation.y += dt * 3; });
+                T3.beads.forEach(b => placeBead(b, t));
                 controls.update();
                 renderer.render(scene, camera);
             })();
-            T3 = { THREE, scene, plant, resize };
+            // Frame the whole flowsheet from a three-quarter view.
+            const fit = () => {
+                if (!units.length) return;
+                const xs = units.map(u => (u.x + W / 2) * S3), zs = units.map(u => (u.y + H / 2) * S3);
+                const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cz = (Math.min(...zs) + Math.max(...zs)) / 2;
+                const halfV = camera.fov * Math.PI / 360, halfH = Math.atan(Math.tan(halfV) * camera.aspect);
+                const width = Math.max(...xs) - Math.min(...xs) + 16, depth = Math.max(...zs) - Math.min(...zs) + 16;
+                // Distance that fits the width across, and the (foreshortened) depth plus tall equipment top to bottom.
+                const dist = 1.08 * Math.max(width / 2 / Math.tan(halfH), (depth * 0.6 + 14) / 2 / Math.tan(halfV));
+                controls.target.set(cx, 3, cz);
+                camera.position.set(cx, 3 + dist * 0.55, cz + dist * 0.85);
+                controls.update();
+            };
+            T3 = { THREE, scene, plant, ground, resize, fit, spinners: [], beads: [] };
         }
 
-        function label3D(THREE, text, color) {
+        function placeBead(b, t) {
+            let d = (t * b.speed + b.offset) % b.len;
+            for (let i = 0; i < b.pts.length - 1; i++) {
+                const seg = b.pts[i].distanceTo(b.pts[i + 1]);
+                if (d <= seg) { b.mesh.position.lerpVectors(b.pts[i], b.pts[i + 1], seg ? d / seg : 0); return; }
+                d -= seg;
+            }
+        }
+
+        function tagSprite(THREE, text, color) {
             const c = document.createElement('canvas');
-            c.width = 256; c.height = 64;
+            c.width = 320; c.height = 96;
             const g = c.getContext('2d');
-            g.font = '600 26px IBM Plex Mono, monospace';
-            g.textAlign = 'center'; g.textBaseline = 'middle';
-            g.lineWidth = 6; g.strokeStyle = 'rgba(255,255,255,0.9)'; g.strokeText(text, 128, 32);
-            g.fillStyle = color; g.fillText(text, 128, 32);
-            const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false }));
-            sprite.scale.set(14, 3.5, 1);
+            g.fillStyle = 'rgba(255,255,255,0.93)';
+            g.beginPath(); g.roundRect(6, 10, 308, 76, 14); g.fill();
+            g.fillStyle = color; g.fillRect(6, 10, 14, 76);
+            g.font = '600 40px IBM Plex Mono, monospace';
+            g.fillStyle = '#111827'; g.textAlign = 'center'; g.textBaseline = 'middle';
+            g.fillText(text.length > 12 ? text.slice(0, 11) + '…' : text, 168, 50);
+            const tex = new THREE.CanvasTexture(c);
+            tex.colorSpace = THREE.SRGBColorSpace;
+            const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false }));
+            sprite.scale.set(7, 2.1, 1);
+            sprite.renderOrder = 10;
             return sprite;
         }
 
-        // Equipment shapes, built around the unit's centre at ground level.
+        // Plant equipment for one unit, centred on its footprint. userData.nozzle(side, i) gives the pipe
+        // from the equipment surface out to the port, in local coordinates, so streams join up cleanly.
         function equipment(THREE, u) {
-            const t = TYPES[u.type];
-            const mat = new THREE.MeshStandardMaterial({ color: t.color, metalness: 0.35, roughness: 0.45, emissive: selected === u.id ? 0x14b8a6 : 0x000000, emissiveIntensity: 0.6 });
-            const steel = new THREE.MeshStandardMaterial({ color: 0x9ca3af, metalness: 0.6, roughness: 0.4 });
+            const r = solution && solution.results.get(u.id);
+            const V = (x, y, z) => new THREE.Vector3(x, y, z);
+            const std = (color, metalness, roughness, extra = {}) => new THREE.MeshStandardMaterial({ color, metalness, roughness, ...extra });
+            const steel = std(0xc9ced4, 0.9, 0.25), paint = std(TYPES[u.type].color, 0.25, 0.5), struct = std(0xeab308, 0.2, 0.6), dark = std(0x30363d, 0.5, 0.45);
+            const glass = new THREE.MeshPhysicalMaterial({ color: 0xdbeafe, metalness: 0, roughness: 0.05, transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide });
+            const fluid = std(r && !hidden() ? tempRGB(r.outs[0]?.T ?? r.inlet.T) : 0x60a5fa, 0.1, 0.3, { transparent: true, opacity: 0.85 });
             const g = new THREE.Group();
-            const add = (geo, m, x, y, z, rx = 0, rz = 0) => { const mesh = new THREE.Mesh(geo, m); mesh.position.set(x, y, z); mesh.rotation.set(rx, 0, rz); mesh.userData.pick = u.id; g.add(mesh); return mesh; };
-            let height = 4;
+            const add = (geo, mat, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, parent = g) => {
+                const m = new THREE.Mesh(geo, mat);
+                m.position.set(x, y, z); m.rotation.set(rx, ry, rz);
+                m.castShadow = !mat.transparent; m.receiveShadow = true; m.userData.pick = u.id;
+                parent.add(m); return m;
+            };
+            const cyl = (rad, h, mat, x, y, z, rx = 0, ry = 0, rz = 0, open = false) => add(new THREE.CylinderGeometry(rad, rad, h, 40, 1, open), mat, x, y, z, rx, ry, rz);
+            // 2:1 elliptical head; dir = +1 points up, −1 down (or along ±x when sideways).
+            const head = (rad, mat, x, y, z, dir, sideways = false) => {
+                const m = add(new THREE.SphereGeometry(rad, 40, 12, 0, Math.PI * 2, 0, Math.PI / 2), mat, x, y, z);
+                m.scale.y = 0.5;
+                if (sideways) m.rotation.z = -dir * Math.PI / 2; else if (dir < 0) m.rotation.x = Math.PI;
+                return m;
+            };
+            const ring = (rad, tube, mat, y, x = 0, ry = 0) => add(new THREE.TorusGeometry(rad, tube, 10, 56), mat, x, y, 0, Math.PI / 2, ry);
+            const ladder = (z, y0, y1) => {
+                cyl(0.05, y1 - y0, struct, -0.25, (y0 + y1) / 2, z); cyl(0.05, y1 - y0, struct, 0.25, (y0 + y1) / 2, z);
+                for (let y = y0 + 0.3; y < y1; y += 0.4) cyl(0.03, 0.5, struct, 0, y, z, 0, 0, Math.PI / 2);
+            };
+            const platform = (rIn, rOut, y) => {
+                add(new THREE.RingGeometry(rIn, rOut, 48), std(0x6b7280, 0.6, 0.6, { side: THREE.DoubleSide }), 0, y, 0, -Math.PI / 2);
+                ring(rOut, 0.04, struct, y + 0.5); ring(rOut, 0.04, struct, y + 1);
+                for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2; cyl(0.04, 1, struct, Math.cos(a) * rOut, y + 0.5, Math.sin(a) * rOut); }
+            };
+            const legs = (rad, h, n = 4) => { for (let k = 0; k < n; k++) { const a = Math.PI / 4 + k / n * Math.PI * 2; cyl(0.12, h, struct, Math.cos(a) * rad, h / 2, Math.sin(a) * rad); } };
+            const tube = (pts, rad, mat) => add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, false, 'centripetal'), Math.max(64, pts.length * 24), rad, 12), mat);
+
+            let R = 1, height = 4, custom = {};
             switch (u.type) {
-                case 'feed': add(new THREE.CylinderGeometry(2.6, 2.6, 4, 32), mat, 0, 2, 0); add(new THREE.SphereGeometry(2.6, 32, 12, 0, Math.PI * 2, 0, Math.PI / 2), mat, 0, 4, 0); height = 7; break;
-                case 'product': add(new THREE.CylinderGeometry(2.8, 2.8, 3.2, 32), mat, 0, 1.6, 0); add(new THREE.CylinderGeometry(2.9, 2.9, 0.2, 32), steel, 0, 3.3, 0); height = 5; break;
-                case 'mixer': add(new THREE.CylinderGeometry(1.6, 1.6, 3, 24), mat, 0, 1.5 + 0.4, 0); add(new THREE.CylinderGeometry(0.15, 0.15, 2.2, 8), steel, 0, 4.4, 0); add(new THREE.BoxGeometry(0.8, 0.8, 0.8), steel, 0, 5.5, 0); height = 7; break;
-                case 'splitter': add(new THREE.SphereGeometry(1.1, 24, 16), mat, 0, PIPE_Y, 0); add(new THREE.CylinderGeometry(0.2, 0.2, PIPE_Y, 8), steel, 0, PIPE_Y / 2, 0); height = 4; break;
-                case 'heater': add(new THREE.CylinderGeometry(1.3, 1.3, 7, 24), mat, 0, PIPE_Y + 0.4, 0, 0, Math.PI / 2); [-2.4, 2.4].forEach(x => add(new THREE.BoxGeometry(0.4, PIPE_Y, 1.8), steel, x, PIPE_Y / 2 - 0.3, 0)); height = 5; break;
-                case 'reactor': add(new THREE.CylinderGeometry(2, 2, 7, 32), mat, 0, 4.5, 0); add(new THREE.SphereGeometry(2, 32, 16), mat, 0, 8, 0); add(new THREE.SphereGeometry(2, 32, 16), mat, 0, 1, 0); [-1.3, 1.3].forEach(x => add(new THREE.CylinderGeometry(0.12, 0.12, 1.5, 8), steel, x, 0.75, 0)); height = 12; break;
-                case 'separator': add(new THREE.CylinderGeometry(1.4, 1.4, 13, 32), mat, 0, 7.5, 0); add(new THREE.SphereGeometry(1.4, 32, 16), mat, 0, 14, 0); add(new THREE.SphereGeometry(1.4, 32, 16), mat, 0, 1, 0); for (let y = 3; y < 14; y += 2) add(new THREE.TorusGeometry(1.42, 0.06, 6, 32), steel, 0, y, 0, Math.PI / 2); height = 17; break;
+                case 'feed': case 'product': {
+                    // Cone-roof storage tank with a coloured base band, ladder and roof handrail.
+                    R = 2.6; const h = u.type === 'feed' ? 4.6 : 3.6;
+                    cyl(R, h, steel, 0, h / 2, 0); cyl(R + 0.03, 0.7, paint, 0, 0.6, 0);
+                    add(new THREE.ConeGeometry(R + 0.15, 0.9, 48), steel, 0, h + 0.45, 0);
+                    ring(R + 0.12, 0.07, dark, h); ring(R + 0.05, 0.05, struct, h + 0.9);
+                    ladder(R + 0.25, 0.2, h + 0.5);
+                    height = h + 1.6; break;
+                }
+                case 'mixer': {
+                    R = 1.4; legs(1.1, 1.2);
+                    cyl(R, 2.2, paint, 0, 2.3, 0); head(R, paint, 0, 1.2, 0, -1); head(R, steel, 0, 3.4, 0, 1);
+                    cyl(0.35, 0.6, dark, 0, 4.2, 0); cyl(0.45, 0.9, std(0x1d4ed8, 0.4, 0.4), 0, 4.9, 0);
+                    height = 6; break;
+                }
+                case 'splitter': {
+                    // Tee with a gate valve on each branch.
+                    R = 0.5; add(new THREE.SphereGeometry(0.55, 24, 16), paint, 0, PIPE_Y, 0); cyl(0.12, PIPE_Y, struct, 0, PIPE_Y / 2, 0);
+                    TYPES.splitter.outs.forEach((_, i) => {
+                        const zp = (portPos(u, 'outs', i)[1] - u.y - H / 2) * S3;
+                        add(new THREE.BoxGeometry(0.7, 0.7, 0.55), dark, 3, PIPE_Y, zp);
+                        cyl(0.06, 0.8, steel, 3, PIPE_Y + 0.7, zp);
+                        ring(0.35, 0.05, std(0xdc2626, 0.3, 0.5), PIPE_Y + 1.1, 3);
+                    });
+                    height = 3.5; break;
+                }
+                case 'heater': {
+                    // Shell-and-tube exchanger on saddles: painted shell, flanged channel head and bonnet, utility nozzles.
+                    const yc = 2.3;
+                    cyl(1.1, 6, paint, 0.4, yc, 0, 0, 0, Math.PI / 2); head(1.1, paint, 3.4, yc, 0, 1, true);
+                    cyl(1.2, 1, steel, -3.1, yc, 0, 0, 0, Math.PI / 2); head(1.2, steel, -3.6, yc, 0, -1, true);
+                    [-2.6, -3.6].forEach(x => ring(1.26, 0.09, steel, yc, x, Math.PI / 2));
+                    [-1.6, 2.4].forEach(x => add(new THREE.BoxGeometry(0.5, 1.3, 1.9), dark, x, 0.65, 0));
+                    [[-1.8, yc + 1.4], [2.6, yc - 1.4]].forEach(([x, y]) => { cyl(0.2, 0.8, steel, x, y, 0); ring(0.3, 0.06, steel, y + Math.sign(y - yc) * 0.4, x); });
+                    custom.ins = () => [V(-4.25, yc, 0), V(-5, yc, 0), V(-5, PIPE_Y, 0)];
+                    custom.outs = () => [V(3.95, yc, 0), V(5, yc, 0), V(5, PIPE_Y, 0)];
+                    height = 4.5; break;
+                }
+                case 'reactor': {
+                    if (isPFR(u)) {
+                        // Serpentine tubular reactor on a frame, shaded along its length by the temperature profile.
+                        const passes = 5, dy = 1.0, pts = [];
+                        for (let k = 0; k < passes; k++) {
+                            const yk = PIPE_Y + k * dy, s = k % 2 ? -1 : 1;
+                            pts.push(V(-3.8 * s, yk, 0), V(0, yk, 0), V(3.8 * s, yk, 0));
+                            if (k < passes - 1) pts.push(V(4.4 * s, yk + dy / 2, 0));
+                        }
+                        const geo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, false, 'centripetal'), 400, 0.32, 12);
+                        const prof = r && !hidden() ? (r.profile || [r.inlet.T, r.outs[0].T]) : null;
+                        const colors = [], c = new THREE.Color();
+                        for (let i = 0; i <= 400; i++) {
+                            c.setStyle(prof ? tempRGB(prof[Math.round(i / 400 * (prof.length - 1))]) : '#9ca3af');
+                            for (let j = 0; j <= 12; j++) colors.push(c.r, c.g, c.b);
+                        }
+                        geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+                        add(geo, std(0xffffff, 0.5, 0.35, { vertexColors: true }));
+                        for (const x of [-4.9, 4.9]) for (const z of [-0.8, 0.8]) cyl(0.1, 6.2, struct, x, 3.1, z);
+                        for (const y of [0.9, 6.2]) for (const z of [-0.8, 0.8]) cyl(0.08, 9.8, struct, 0, y, z, 0, 0, Math.PI / 2);
+                        const ytop = PIPE_Y + (passes - 1) * dy;
+                        custom.ins = () => [V(-3.8, PIPE_Y, 0)];
+                        custom.outs = () => [V(3.8, ytop, 0), V(5.5, ytop, 0), V(5.5, PIPE_Y, 0)];
+                        R = 4; height = 8.2; break;
+                    }
+                    // Glass-walled view of an agitated CSTR: liquid coloured by outlet T, external half-pipe coil,
+                    // shaft with two pitched-blade impellers (they spin), gear motor, platform and ladder.
+                    R = 2.2;
+                    legs(1.9, 1.4);
+                    head(R, glass, 0, 1.4, 0, -1); cyl(R, 5, glass, 0, 3.9, 0, 0, 0, 0, true); head(R, steel, 0, 6.4, 0, 1);
+                    ring(R + 0.05, 0.1, steel, 6.4);
+                    cyl(R - 0.08, 3.4, fluid, 0, 3.1, 0); head(R - 0.08, fluid, 0, 1.4, 0, -1);
+                    const helix = [];
+                    for (let i = 0; i <= 96; i++) { const a = i / 16 * Math.PI * 2; helix.push(V(Math.cos(a) * (R + 0.15), 1.8 + i / 96 * 2.9, Math.sin(a) * (R + 0.15))); }
+                    tube(helix, 0.11, paint);
+                    cyl(0.08, 5.6, steel, 0, 4.4, 0);
+                    const spin = new THREE.Group();
+                    for (const y of [2.0, 3.7]) {
+                        add(new THREE.CylinderGeometry(0.2, 0.2, 0.25, 16), steel, 0, y, 0, 0, 0, 0, spin);
+                        for (let k = 0; k < 4; k++) add(new THREE.BoxGeometry(1.5, 0.06, 0.4), steel, Math.cos(k * Math.PI / 2) * 0.75, y, Math.sin(k * Math.PI / 2) * 0.75, 0, 0, 0, spin).rotation.set(Math.PI / 5, -k * Math.PI / 2, 0, 'YXZ'); // pitch the blade, then turn it to its radial slot
+                    }
+                    g.add(spin); g.userData.spin = spin;
+                    add(new THREE.BoxGeometry(1.1, 0.8, 1.1), dark, 0, 7.75, 0);
+                    cyl(0.5, 1.5, std(0x1d4ed8, 0.4, 0.4), 0, 8.9, 0); cyl(0.56, 0.3, dark, 0, 9.75, 0);
+                    platform(R + 0.1, R + 1.2, 6.6);
+                    ladder(R + 1.35, 0.1, 7.2);
+                    height = 10.6; break;
+                }
+                case 'separator': {
+                    // Flash drum on a skirt: liquid level, wire-mesh demister near the top, stiffener rings, platform, ladder.
+                    R = 1.5; const yb = 1.8, yt = 11;
+                    cyl(R, yb, dark, 0, yb / 2, 0, 0, 0, 0, true);
+                    head(R, glass, 0, yb, 0, -1); cyl(R, yt - yb, glass, 0, (yb + yt) / 2, 0, 0, 0, 0, true); head(R, steel, 0, yt, 0, 1);
+                    cyl(R - 0.06, 2.6, fluid, 0, yb + 1.3, 0); head(R - 0.06, fluid, 0, yb, 0, -1);
+                    cyl(R - 0.05, 0.4, std(0x9ca3af, 0.6, 0.5, { wireframe: true }), 0, 9.6, 0);
+                    for (let y = 3; y < yt; y += 2) ring(R + 0.02, 0.05, steel, y);
+                    platform(R + 0.1, R + 1.1, yt + 0.2);
+                    ladder(R + 1.25, 0.1, yt + 0.8);
+                    custom.ins = () => [V(-R, 5.5, 0), V(-(R + 0.9), 5.5, 0), V(-(R + 0.9), PIPE_Y, 0)];
+                    custom.outs = (i, zp) => i === 0
+                        ? [V(0, yt + R / 2, 0), V(0, yt + 1.6, 0), V(4.6, yt + 1.6, 0), V(4.6, yt + 1.6, zp), V(4.6, PIPE_Y, zp)]
+                        : [V(R, 2.4, 0), V(R + 0.9, 2.4, 0), V(R + 0.9, 2.4, zp), V(R + 0.9, PIPE_Y, zp)];
+                    height = yt + 3; break;
+                }
             }
-            const label = label3D(THREE, u.name, '#0f766e');
-            label.position.set(0, height + 1, 0);
-            g.add(label);
+            const tag = tagSprite(THREE, u.name, TYPES[u.type].color);
+            tag.position.set(0, height + 0.8, 0);
+            g.add(tag);
             g.position.set((u.x + W / 2) * S3, 0, (u.y + H / 2) * S3);
+            g.userData.nozzle = (side, i) => {
+                const [px, py] = portPos(u, side, i);
+                const port = V((px - u.x - W / 2) * S3, PIPE_Y, (py - u.y - H / 2) * S3);
+                const sx = Math.sign(port.x), zp = port.z;
+                if (custom[side]) return [...custom[side](i, zp), port];
+                if (Math.abs(zp) <= R * 0.9) return [V(sx * Math.sqrt(R * R - zp * zp), PIPE_Y, zp), port];
+                return [V(sx * R, PIPE_Y, 0), V(sx * (R + 0.8), PIPE_Y, 0), V(sx * (R + 0.8), PIPE_Y, zp), port];
+            };
+            if (selected === u.id) g.traverse(o => { if (o.material?.emissive) { o.material.emissive.set(0x14b8a6); o.material.emissiveIntensity = 0.35; } });
             return g;
         }
 
         function build3D() {
             if (!T3) return;
-            const { THREE, plant, scene } = T3;
-            scene.background = new THREE.Color(getComputedStyle(document.body).getPropertyValue('--secondary').trim());
+            const { THREE, plant, scene, ground } = T3;
+            const darkMode = document.body.classList.contains('dark-mode');
+            scene.background = new THREE.Color(darkMode ? 0x111827 : 0xeef2f3);
+            ground.material.color.set(darkMode ? 0x1f2937 : 0xd6d3d1);
             plant.traverse(o => { o.geometry?.dispose(); o.material?.map?.dispose(); o.material?.dispose(); });
             plant.clear();
-            units.forEach(u => plant.add(equipment(THREE, u)));
-            const cold = new THREE.Color(0x2563eb), hot = new THREE.Color(0xdc2626), mid = new THREE.Color(0xa855f7);
-            for (const s of streams) {
-                const f = solution && solution.flow.get(s.id);
-                const total = f ? f.n[0] + f.n[1] + f.n[2] : 0;
-                // Practice mode hides answers, so pipes go neutral instead of showing T and flow.
-                const t = f ? Math.min(1, Math.max(0, (f.T - 20) / 180)) : 0;
-                const color = hidden() || !f ? new THREE.Color(0x6b7280) : (t < 0.5 ? cold.clone().lerp(mid, t * 2) : mid.clone().lerp(hot, t * 2 - 1));
-                const radius = hidden() ? 0.35 : Math.min(0.8, 0.15 + 0.045 * Math.sqrt(total));
-                const mat = new THREE.MeshStandardMaterial({ color, metalness: 0.3, roughness: 0.5, emissive: selected === s.id ? 0x14b8a6 : 0x000000, emissiveIntensity: 0.7 });
-                const pts = streamPath(s).pts.map(([x, y]) => new THREE.Vector3(x * S3, PIPE_Y, y * S3));
+            T3.spinners = []; T3.beads = [];
+            const groups = new Map();
+            for (const u of units) {
+                const g = equipment(THREE, u);
+                groups.set(u.id, g); plant.add(g);
+                if (g.userData.spin) T3.spinners.push(g.userData.spin);
+            }
+            const toWorld = (u, pts) => pts.map(p => p.clone().add(groups.get(u.id).position));
+            const run = (pts, mat, radius, pick) => {
                 for (let i = 0; i < pts.length - 1; i++) {
                     const a = pts[i], b = pts[i + 1], len = a.distanceTo(b);
                     if (len < 1e-6) continue;
                     const pipe = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, len, 16), mat);
                     pipe.position.copy(a).add(b).multiplyScalar(0.5);
                     pipe.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize());
-                    pipe.userData.pick = s.id;
-                    plant.add(pipe);
                     const elbow = new THREE.Mesh(new THREE.SphereGeometry(radius, 16, 8), mat);
                     elbow.position.copy(b);
-                    plant.add(elbow);
+                    for (const m of [pipe, elbow]) { m.castShadow = true; m.userData.pick = pick; plant.add(m); }
                 }
-                // Arrow cone at the inlet end shows flow direction.
-                const end = pts[pts.length - 1], before = pts[pts.length - 2];
-                const cone = new THREE.Mesh(new THREE.ConeGeometry(radius * 1.7, radius * 3, 16), mat);
-                const dir = end.clone().sub(before).normalize();
-                cone.position.copy(end).addScaledVector(dir, -radius * 1.5);
-                cone.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
-                plant.add(cone);
+            };
+            const flange = (p, dir, radius, mat) => {
+                const f = new THREE.Mesh(new THREE.CylinderGeometry(radius * 1.6, radius * 1.6, 0.15, 20), mat);
+                f.position.copy(p); f.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir); f.castShadow = true;
+                plant.add(f);
+            };
+            const steelMat = new THREE.MeshStandardMaterial({ color: 0xc9ced4, metalness: 0.9, roughness: 0.25 });
+            for (const s of streams) {
+                const a = unitById(s.from[0]), b = unitById(s.to[0]);
+                const f = solution && solution.flow.get(s.id);
+                const total = f ? f.n[0] + f.n[1] + f.n[2] : 0;
+                // Practice mode hides answers, so pipes go neutral instead of showing T and flow.
+                const color = hidden() || !f ? '#6b7280' : tempRGB(f.T);
+                const radius = hidden() ? 0.25 : Math.min(0.5, 0.1 + 0.025 * Math.sqrt(total));
+                const mat = new THREE.MeshStandardMaterial({ color, metalness: 0.45, roughness: 0.4, emissive: selected === s.id ? 0x14b8a6 : 0x000000, emissiveIntensity: 0.6 });
+                const raw = [...toWorld(a, groups.get(a.id).userData.nozzle('outs', s.from[1])),
+                    ...streamPath(s).pts.map(([x, y]) => new THREE.Vector3(x * S3, PIPE_Y, y * S3)),
+                    ...toWorld(b, groups.get(b.id).userData.nozzle('ins', s.to[1])).reverse()];
+                const pts = raw.filter((p, i) => i === 0 || p.distanceTo(raw[i - 1]) > 1e-6);
+                if (pts.length < 2) continue;
+                run(pts, mat, radius, s.id);
+                flange(pts[0], pts[1].clone().sub(pts[0]).normalize(), radius, steelMat);
+                flange(pts[pts.length - 1], pts[pts.length - 1].clone().sub(pts[pts.length - 2]).normalize(), radius, steelMat);
+                // Beads riding along the pipe show direction; their speed grows with flow.
+                const len = pts.reduce((sum, p, i) => i ? sum + p.distanceTo(pts[i - 1]) : 0, 0);
+                const beadMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: color, emissiveIntensity: 0.6, roughness: 0.3 });
+                const n = Math.max(2, Math.min(24, Math.round(len / 6)));
+                for (let k = 0; k < n; k++) {
+                    const mesh = new THREE.Mesh(new THREE.SphereGeometry(radius * 1.2, 12, 8), beadMat);
+                    plant.add(mesh);
+                    T3.beads.push({ mesh, pts, len, offset: k / n * len, speed: hidden() ? 4 : 2 + Math.min(10, total * 0.04) });
+                }
             }
+            // Open nozzles stay visible as short blind-flanged stubs.
+            for (const u of units) for (const side of ['ins', 'outs']) TYPES[u.type][side].forEach((_, i) => {
+                if (u.type === 'mixer' || isConnected(u, side, i)) return;
+                const pts = toWorld(u, groups.get(u.id).userData.nozzle(side, i));
+                if (pts.length < 2) return;
+                run(pts, steelMat, 0.2, u.id);
+                flange(pts[pts.length - 1], pts[pts.length - 1].clone().sub(pts[pts.length - 2]).normalize(), 0.2, new THREE.MeshStandardMaterial({ color: 0xdc2626 }));
+            });
         }
 
-        document.getElementById('toggle-3d').addEventListener('click', async e => {
-            const btn = e.currentTarget;
-            view3d = !view3d;
-            document.getElementById('canvas-panel').classList.toggle('is-3d', view3d);
-            btn.textContent = view3d ? 'Back to 2D' : 'View in 3D';
-            btn.setAttribute('aria-pressed', String(view3d));
-            if (view3d && !T3) {
-                btn.disabled = true;
+        async function setView(v) {
+            view = v;
+            document.getElementById('stage').className = `stage view-${v}`;
+            document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === v)));
+            if (v === '2d') return;
+            if (!T3) {
+                const box = document.getElementById('view3d');
+                const note = document.createElement('div');
+                note.className = 'loading3d'; note.textContent = 'Loading 3D…';
+                box.append(note);
                 try { await init3D(); }
                 catch (err) {
-                    view3d = false;
-                    document.getElementById('canvas-panel').classList.remove('is-3d');
-                    btn.textContent = 'View in 3D';
+                    console.warn('3D view failed to load:', err);
+                    note.remove();
                     document.getElementById('status').textContent = '3D view could not load (needs WebGL and an internet connection for the 3D library).';
+                    return setView('2d');
                 }
-                btn.disabled = false;
+                note.remove();
             }
-            if (view3d) { T3.resize(); build3D(); }
-        });
+            T3.resize(); T3.fit(); build3D();
+        }
+        document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
 
         function solveAndShow() {
             const t0 = performance.now();
@@ -695,11 +1021,19 @@
         }
 
         function renderTable() {
-            document.getElementById('stream-table').innerHTML = streams.map(s => {
-                const f = solution.flow.get(s.id);
-                const cells = hidden() ? Array(5).fill('?') : [fmt(f.n[0] + f.n[1] + f.n[2], 2), ...f.n.map(v => fmt(v, 2)), fmt(f.T)];
-                return `<tr class="${selected === s.id ? 'selected' : ''}"><td>${streamName(s)}</td><td>${esc(unitById(s.from[0]).name)} → ${esc(unitById(s.to[0]).name)}</td>${cells.map(c => `<td>${c}</td>`).join('')}</tr>`;
-            }).join('') || '<tr><td colspan="7">No streams yet.</td></tr>';
+            // One column per stream, as on a printed PFD.
+            const el = document.getElementById('stream-table');
+            if (!streams.length) { el.innerHTML = '<tr><td style="text-align:left">No streams yet.</td></tr>'; return; }
+            const cols = streams.map(s => ({ s, f: solution.flow.get(s.id) }));
+            const sel = s => selected === s.id ? ' class="selected"' : '';
+            const tot = f => f.n[0] + f.n[1] + f.n[2];
+            const val = (v, d = 2) => hidden() ? '?' : fmt(v, d);
+            const row = (label, fn, cls = '') => `<tr${cls ? ` class="${cls}"` : ''}><th scope="row">${label}</th>${cols.map(({ s, f }) => `<td${sel(s)}>${fn(s, f)}</td>`).join('')}</tr>`;
+            el.innerHTML = `<tr><th scope="row">Stream</th>${cols.map(({ s }) => `<th scope="col"${sel(s)}><button type="button" class="snum-btn" data-select-stream="${s.id}" aria-label="Inspect stream ${streamName(s)}">${streamName(s)}</button></th>`).join('')}</tr>` +
+                row('From', s => esc(unitById(s.from[0]).name)) + row('To', s => esc(unitById(s.to[0]).name)) +
+                row('Temperature (°C)', (s, f) => val(f.T, 1)) + row('Total flow (mol/h)', (s, f) => val(tot(f))) +
+                ['A', 'B', 'C'].map((c, i) => row(`${c} (mol/h)`, (s, f) => val(f.n[i]))).join('') +
+                ['A', 'B', 'C'].map((c, i) => row(`Mole fraction x<sub>${c}</sub>`, (s, f) => val(tot(f) > 0 ? f.n[i] / tot(f) : 0, 3), 'frac')).join('');
         }
 
         function renderSummary() {
@@ -760,7 +1094,7 @@
             } else if (s) {
                 const f = solution.flow.get(s.id);
                 const rows = hidden() ? '' : `<div class="kv"><span>A</span><span>${fmt(f.n[0], 2)}</span><span>B</span><span>${fmt(f.n[1], 2)}</span><span>C</span><span>${fmt(f.n[2], 2)}</span><span>T</span><span>${fmt(f.T)} °C</span></div>`;
-                el.innerHTML = `<div class="label">Stream</div><h2>${streamName(s)}</h2>
+                el.innerHTML = `<div class="label">Stream</div><h2>Stream ${streamName(s)}</h2>
                     <p class="hint">${esc(unitById(s.from[0]).name)} (${TYPES[unitById(s.from[0]).type].outs[s.from[1]]}) → ${esc(unitById(s.to[0]).name)} (${TYPES[unitById(s.to[0]).type].ins[s.to[1]]})</p>
                     ${rows}<button type="button" id="delete">Delete stream</button>`;
             } else {
@@ -779,6 +1113,8 @@
             });
             streams = ex.streams.map(([a, ap, b, bp]) => ({ id: nextId++, from: [ids[a], ap], to: [ids[b], bp] }));
             selected = null; pending = null;
+            sheetTitle = ex.title;
+            if (T3) requestAnimationFrame(() => T3.fit());
             document.getElementById('problem-title').textContent = ex.title;
             document.getElementById('problem-text').textContent = ex.text;
             solveAndShow();
@@ -793,7 +1129,9 @@
             // Drop new units in a free grid slot so they never land on top of each other.
             let x = 20, y = 20;
             outer: for (y = 20; y < 440; y += 90) for (x = 20; x < 860; x += 150) if (!units.some(u => Math.abs(u.x - x) < W && Math.abs(u.y - y) < H)) break outer;
-            const u = { id: nextId++, type, name: `${TYPES[type].name.split(' ')[0]} ${count}`, x, y, p: defaults(type) };
+            const prefix = { mixer: 'MIX-', splitter: 'TEE-', heater: 'E-', reactor: 'R-', separator: 'V-' }[type];
+            const name = prefix ? prefix + (100 + count) : `${TYPES[type].name} ${count}`;
+            const u = { id: nextId++, type, name, x, y, p: defaults(type) };
             units.push(u);
             selected = u.id;
             solveAndShow();
@@ -856,7 +1194,14 @@
         });
         svg.addEventListener('pointerup', () => { drag = null; });
 
-        document.querySelectorAll('[data-add]').forEach(b => b.addEventListener('click', () => addUnit(b.dataset.add)));
+        const palette = document.getElementById('palette');
+        palette.innerHTML = Object.entries(TYPES).map(([type, t]) =>
+            `<button type="button" data-add="${type}" title="Add ${t.name}"><svg viewBox="-6 -8 132 96" aria-hidden="true">${symbol({ id: 'icon-' + type, type, name: '', x: 0, y: 0, p: defaults(type) })}</svg><span>${t.name}</span></button>`).join('');
+        palette.addEventListener('click', e => { const b = e.target.closest('[data-add]'); if (b) addUnit(b.dataset.add); });
+        document.getElementById('stream-table').addEventListener('click', e => {
+            const b = e.target.closest('[data-select-stream]');
+            if (b) { selected = Number(b.dataset.selectStream); solveAndShow(); }
+        });
         document.getElementById('clear').addEventListener('click', () => loadExample(EXAMPLES.length - 1));
         document.getElementById('inspector').addEventListener('click', e => {
             if (e.target.id === 'delete') deleteSelected();
