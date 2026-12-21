@@ -248,7 +248,7 @@
                 <li>Pick a practice problem on the left, or clear the sheet and build your own from the equipment palette. Drag equipment to arrange it.</li>
                 <li>Click an outlet port on the right side of a symbol, then an inlet port on the left side, to draw a stream. Click a stream or a unit to inspect it. Press <b>Delete</b> to remove it.</li>
                 <li>Each unit has two modes. In <b>Simple</b> mode, a reactor takes a conversion or an extent of reaction. In <b>Advanced</b> mode, a reactor can use a first-order rate law with Arrhenius temperature dependence, run as a CSTR or a PFR, run adiabatic or isothermal, and take a heat of reaction. Advanced mode also adds heat gain or loss on mixers and a duty specification on heaters. A teal bar marks each advanced input.</li>
-                <li>Switch between the <b>2D</b>, <b>3D</b> and <b>Split</b> views. In 3D, pipe colour shows stream temperature, pipe thickness shows flow, and the beads along each pipe show the flow direction. CSTR liquid takes the colour of the outlet temperature. A PFR tube is shaded along its length by its temperature profile.</li>
+                <li>Switch between the <b>2D</b>, <b>3D</b> and <b>Split</b> views. In 3D, pipe colour shows stream temperature, pipe thickness shows flow, and the beads along each pipe show the flow direction. CSTR liquid takes the colour of the outlet temperature. A PFR tube is shaded along its length by its temperature profile. The lighting comes from an HDRI of a factory yard, and the slab uses concrete textures. Both are CC0 assets from Poly Haven.</li>
                 <li>Turn on practice mode to hide the answers, work the balance by hand, then turn it off to check yourself.</li>
             </ul>
         </section>
@@ -662,6 +662,7 @@
             const THREE = await import('three');
             const { OrbitControls } = await import('three/addons/controls/OrbitControls.js');
             const { RoomEnvironment } = await import('three/addons/environments/RoomEnvironment.js');
+            const { RGBELoader } = await import('three/addons/loaders/RGBELoader.js');
             const box = document.getElementById('view3d');
             const renderer = new THREE.WebGLRenderer({ antialias: true });
             renderer.setPixelRatio(Math.min(2, window.devicePixelRatio));
@@ -670,7 +671,13 @@
             renderer.toneMapping = THREE.ACESFilmicToneMapping;
             box.prepend(renderer.domElement);
             const scene = new THREE.Scene();
-            scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+            // Studio light until the CC0 factory-yard HDRI (Poly Haven) arrives, then real outdoor reflections on the steel.
+            const pmrem = new THREE.PMREMGenerator(renderer);
+            scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+            new RGBELoader().load('assets/3d/factory_yard_1k.hdr', hdr => {
+                scene.environment = pmrem.fromEquirectangular(hdr).texture;
+                hdr.dispose();
+            });
             const camera = new THREE.PerspectiveCamera(38, 2, 0.5, 1000);
             camera.position.set(50, 46, 88);
             const controls = new OrbitControls(camera, renderer.domElement);
@@ -686,15 +693,22 @@
             Object.assign(sun.shadow.camera, { left: -70, right: 70, top: 70, bottom: -70, near: 1, far: 200 });
             sun.shadow.bias = -0.0004;
             scene.add(sun, sun.target);
-            const ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshStandardMaterial({ color: 0xd6d3d1, roughness: 0.95 }));
+            // Concrete slab (CC0 Poly Haven textures), tiled every 4 m, fading into fog at the horizon.
+            const tex = new THREE.TextureLoader();
+            const tile = (file, srgb) => {
+                const t = tex.load(`assets/3d/concrete_floor_02_${file}_1k.jpg`);
+                t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(100, 100);
+                t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+                if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+                return t;
+            };
+            const ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshStandardMaterial({ map: tile('diff', true), normalMap: tile('nor_gl'), roughnessMap: tile('rough'), normalScale: new THREE.Vector2(0.5, 0.5) }));
             ground.rotation.x = -Math.PI / 2;
             ground.position.set(50, 0, 26);
             ground.receiveShadow = true;
-            const pad = new THREE.GridHelper(110, 22, 0x9ca3af, 0x9ca3af);
-            pad.position.set(50, 0.02, 26);
-            pad.material.transparent = true; pad.material.opacity = 0.25;
             const plant = new THREE.Group();
-            scene.add(ground, pad, plant);
+            scene.add(ground, plant);
+            scene.fog = new THREE.Fog(0x111827, 170, 330);
 
             const resize = () => {
                 const w = box.clientWidth, h = box.clientHeight;
@@ -739,7 +753,7 @@
                 camera.position.set(cx, 3 + dist * 0.55, cz + dist * 0.85);
                 controls.update();
             };
-            T3 = { THREE, scene, plant, ground, resize, fit, spinners: [], beads: [] };
+            T3 = { THREE, scene, plant, ground, resize, fit, camera, controls, spinners: [], beads: [] };
         }
 
         function placeBead(b, t) {
@@ -763,7 +777,7 @@
             g.fillText(text.length > 12 ? text.slice(0, 11) + '…' : text, 168, 50);
             const tex = new THREE.CanvasTexture(c);
             tex.colorSpace = THREE.SRGBColorSpace;
-            const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false }));
+            const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, depthWrite: false, fog: false }));
             sprite.scale.set(7, 2.1, 1);
             sprite.renderOrder = 10;
             return sprite;
@@ -815,6 +829,14 @@
                     add(new THREE.ConeGeometry(R + 0.15, 0.9, 48), steel, 0, h + 0.45, 0);
                     ring(R + 0.12, 0.07, dark, h); ring(R + 0.05, 0.05, struct, h + 0.9);
                     ladder(R + 0.25, 0.2, h + 0.5);
+                    // Weld seams between 1.2 m shell courses, and radial roof rafters.
+                    for (let y = 1.2; y < h - 0.3; y += 1.2) ring(R + 0.01, 0.025, dark, y);
+                    for (let k = 0; k < 12; k++) {
+                        const a = k / 12 * Math.PI * 2, rib = Math.hypot(R, 0.9);
+                        const m = add(new THREE.BoxGeometry(0.06, 0.05, rib), dark, Math.cos(a) * R / 2, h + 0.47, Math.sin(a) * R / 2);
+                        m.rotation.set(0, -a + Math.PI / 2, 0, 'YXZ'); m.rotateX(Math.atan2(0.9, R)); // outer end follows the cone down
+                    }
+                    for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2; cyl(0.03, 0.9, struct, Math.cos(a) * (R + 0.05), h + 0.45, Math.sin(a) * (R + 0.05)); }
                     height = h + 1.6; break;
                 }
                 case 'mixer': {
@@ -932,7 +954,8 @@
             const { THREE, plant, scene, ground } = T3;
             const darkMode = document.body.classList.contains('dark-mode');
             scene.background = new THREE.Color(darkMode ? 0x111827 : 0xeef2f3);
-            ground.material.color.set(darkMode ? 0x1f2937 : 0xd6d3d1);
+            ground.material.color.set(darkMode ? 0x3b4452 : 0xaeb6c0);
+            scene.fog.color.copy(scene.background);
             plant.traverse(o => { o.geometry?.dispose(); o.material?.map?.dispose(); o.material?.dispose(); });
             plant.clear();
             T3.spinners = []; T3.beads = [];
@@ -959,8 +982,15 @@
                 const f = new THREE.Mesh(new THREE.CylinderGeometry(radius * 1.6, radius * 1.6, 0.15, 20), mat);
                 f.position.copy(p); f.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir); f.castShadow = true;
                 plant.add(f);
+                for (let k = 0; k < 8; k++) {
+                    const a = k / 8 * Math.PI * 2, bolt = new THREE.Mesh(boltGeo, boltMat);
+                    bolt.position.set(Math.cos(a) * radius * 1.3, 0, Math.sin(a) * radius * 1.3);
+                    bolt.scale.setScalar(radius);
+                    f.add(bolt);
+                }
             };
             const steelMat = new THREE.MeshStandardMaterial({ color: 0xc9ced4, metalness: 0.9, roughness: 0.25 });
+            const boltGeo = new THREE.CylinderGeometry(0.12, 0.12, 0.5, 6), boltMat = new THREE.MeshStandardMaterial({ color: 0x4b5563, metalness: 0.8, roughness: 0.4 });
             for (const s of streams) {
                 const a = unitById(s.from[0]), b = unitById(s.to[0]);
                 const f = solution && solution.flow.get(s.id);
