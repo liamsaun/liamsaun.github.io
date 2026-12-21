@@ -37,7 +37,7 @@ nav a:hover{background:var(--card)}
 @media(min-width:900px){nav{position:sticky;top:0}}
 </style>
 <nav aria-label="Sections"><div class="wrap">
-<a href="index.html">← Portfolio</a><a href="#summary">Summary</a><a href="#pipeline">How each runs</a><a href="#numbers">The numbers</a><a href="#sort-race">Sorting race</a><a href="#run-c">Running C</a><a href="#topics">6 topics</a><a href="#takeaways">Takeaways</a><a href="#sources">Sources</a>
+<a href="index.html">← Portfolio</a><a href="#summary">Summary</a><a href="#pipeline">How each runs</a><a href="#numbers">The numbers</a><a href="#sort-race">Sorting race</a><a href="#run-c">How to run C</a><a href="#topics">6 topics</a><a href="#takeaways">Takeaways</a><a href="#sources">Sources</a>
 </div></nav>
 
 <style>
@@ -55,15 +55,15 @@ nav a:hover{background:var(--card)}
 </style>
 <header class="band"><div class="wrap hero">
 <span class="meta">CHEE 205 · Final Replacement Project 2 · Learning module by Liam Saunders and Martin Serratos</span>
-<h1><span class="tp">Python</span> vs <span class="tc">C</span>: what happens between your code and the CPU</h1>
-<div class="key"><span class="slab">≈22×</span><p class="lede">slower: the same 100-million-step loop took 0.29 s in C and about 6.3 s in plain Python on the same machine. This site explains where that gap comes from and when it matters to a chemical engineer.</p></div>
+<h1>How <span class="tp">Python</span> and <span class="tc">C</span> get your code to the CPU</h1>
+<div class="key"><span class="slab">≈22×</span><p class="lede">slower in Python. The same 100-million-step loop took 0.29 s in C and about 6.3 s in plain Python on one machine. This page explains where that gap comes from and when it matters to a chemical engineer.</p></div>
 <div class="lanes" id="pipeline" role="group" aria-label="Execution pipelines for C and Python">
-<div class="lane"><b class="tc">C: translated once, before it runs</b>
+<div class="lane"><b class="tc">C is translated once, before it runs</b>
 <span class="box cc"><strong>reactor.c</strong><br>source</span><span class="arr" aria-hidden="true">→</span>
 <span class="box cc"><strong>gcc compiler</strong><br>checks types, optimizes</span><span class="arr" aria-hidden="true">→</span>
 <span class="box cc"><strong>reactor (executable)</strong><br>machine code</span><span class="arr" aria-hidden="true">→</span>
 <span class="box cpu"><strong>CPU</strong><br>runs it directly</span></div>
-<div class="lane"><b class="tp">Python: compiled to bytecode, then interpreted step by step</b>
+<div class="lane"><b class="tp">Python is compiled to bytecode, then interpreted step by step</b>
 <span class="box py"><strong>reactor.py</strong><br>source</span><span class="arr" aria-hidden="true">→</span>
 <span class="box py"><strong>bytecode compiler</strong><br>no type checking</span><span class="arr" aria-hidden="true">→</span>
 <span class="box py"><strong>bytecode</strong><br>.pyc instructions<sup><a href="#s3">3</a></sup></span><span class="arr" aria-hidden="true">→</span>
@@ -92,7 +92,7 @@ details[open]{padding-bottom:16px}details>*+*{margin-top:10px}
 </style>
 <section class="band" id="numbers"><div class="wrap" style="display:grid;gap:18px">
 <h2>Same loop, measured</h2>
-<p>Each program sums <code>i × 0.5</code> for i = 0 to 99,999,999. Timed on one Linux machine with C compiled by gcc 13 (<code>-O2</code>) and Python 3.13. The Python time was measured over 10 million steps and multiplied by 10. Your machine will give different numbers, but the gap holds.<sup><a href="#s14">14</a></sup></p>
+<p>Each program sums <code>i × 0.5</code> for i = 0 to 99,999,999. We timed both on one Linux machine, with C compiled by gcc 13 at <code>-O2</code> and Python 3.13. We timed Python over 10 million steps and multiplied by 10. Your machine will give different numbers, but the gap holds.<sup><a href="#s14">14</a></sup></p>
 <div class="stats">
 <div class="stat"><span class="tc">C loop</span><b>0.29 s</b><span>native machine code</span></div>
 <div class="stat"><span class="tp">Plain Python loop</span><b>≈6.3 s</b><span>about 22× slower</span></div>
@@ -100,11 +100,11 @@ details[open]{padding-bottom:16px}details>*+*{margin-top:10px}
 <div class="stat"><span>One small whole number</span><b><span class="tc">4</span> vs <span class="tp">28</span> B</b><span>C <code>int</code><sup><a href="#s7">7</a></sup> vs Python <code>int</code> object<sup><a href="#s5">5</a></sup></span></div>
 </div>
 <div class="two">
-<p><strong>What <code>s += i * 0.5</code> costs in C:</strong> a few CPU instructions. The compiler already knows that <code>s</code> and <code>i</code> are numbers, so nothing is checked while the program runs.</p>
-<p><strong>What it costs in Python:</strong> the interpreter fetches each bytecode instruction<sup><a href="#s3">3</a></sup>, looks up both objects, checks their types, finds the right multiply and add, creates a new float object for the result, and updates reference counts so the old one can be freed<sup><a href="#s4">4</a></sup>. That happens on every pass through the loop.</p>
+<p><strong>In C, <code>s += i * 0.5</code> costs a few CPU instructions.</strong> The compiler already knows that <code>s</code> and <code>i</code> are numbers, so nothing is checked while the program runs.</p>
+<p><strong>In Python, it costs much more.</strong> The interpreter fetches each bytecode instruction<sup><a href="#s3">3</a></sup>, looks up both objects, checks their types, finds the right multiply and add, creates a new float object for the result, and updates reference counts so the old one can be freed<sup><a href="#s4">4</a></sup>. That happens on every pass through the loop.</p>
 </div>
-<details><summary>Benchmark code (reproduce it yourself)</summary>
-<p>The C loop uses <code>volatile</code> so the compiler can't skip the work. That actually slows C down a little, so the real gap is probably bigger than 22×.</p>
+<details><summary>Benchmark code</summary>
+<p>The C loop uses <code>volatile</code> so the compiler can't skip the work. That slows C down a little, so the real gap may be bigger than 22×.</p>
 <pre class="cc">/* bench.c   build: gcc -O2 bench.c -o bench   run: ./bench */
 #include &lt;stdio.h&gt;
 #include &lt;time.h&gt;
@@ -129,10 +129,10 @@ print("int size:", sys.getsizeof(1), "float size:", sys.getsizeof(1.0))</pre>
 </div></section>
 
 <section class="band" id="sort-race"><div class="wrap" style="display:grid;gap:18px">
-<h2>Sorting race: the same sort, side by side</h2>
-<p>Both programs run the same insertion sort on the same 20,000 random numbers. The video plays in real time: C finishes in <strong>0.058 s</strong>, and Python takes <strong>16.5 s</strong>, about <strong>280× slower</strong>. The gap is bigger than in the summing loop above because insertion sort makes about 100 million compare-and-shift steps here, and in Python every one of them goes through the interpreter.<sup><a href="#s14">14</a></sup></p>
+<h2>Sorting race</h2>
+<p>Both programs run the same insertion sort on the same 20,000 random numbers. The video plays in real time. C finishes in <strong>0.058 s</strong>. Python takes <strong>16.5 s</strong>, about <strong>280× slower</strong>. The gap is bigger than in the summing loop above because insertion sort makes about 100 million compare-and-shift steps here, and in Python every one of them goes through the interpreter.<sup><a href="#s14">14</a></sup></p>
 <video controls preload="metadata" playsinline src="python-vs-c-sort-race.mp4" style="width:100%;max-width:960px;border-radius:12px;border:1px solid var(--line);background:#fff" aria-label="Animated race: insertion sort of 20,000 numbers in C finishes in 0.058 seconds; the same sort in Python takes 16.5 seconds. Final card compares built-in sorts: C qsort 0.169 seconds and Python list.sort 0.234 seconds for one million numbers."></video>
-<p><strong>The twist:</strong> Python's built-in <code>list.sort()</code> sorted 1,000,000 numbers in 0.234 s, close to C's <code>qsort()</code> at 0.169 s. The built-in sort is implemented in C inside CPython<sup><a href="#s11">11</a></sup>, so calling it skips the interpreter's per-step cost. The lesson for Python users: use built-in functions and libraries instead of writing your own loops.</p>
+<p>Python's built-in <code>list.sort()</code> sorted 1,000,000 numbers in 0.234 s, close to C's <code>qsort()</code> at 0.169 s. The built-in sort is implemented in C inside CPython<sup><a href="#s11">11</a></sup>, so calling it skips the interpreter's per-step cost. So in Python, use built-in functions and libraries instead of your own loops.</p>
 <details><summary>Sort benchmark code</summary>
 <p>Insertion sort in both languages, timed the same way. Build C with <code>gcc -O2 sort.c -o sort</code>.</p>
 <div class="pair">
@@ -159,8 +159,8 @@ for i in range(1, n):
 </div></section>
 
 <section class="band" id="run-c" style="background:var(--card)"><div class="wrap" style="display:grid;gap:16px">
-<h2>Before the activities: how to run C</h2>
-<p>Python runs a file directly. C has a build step first: the compiler turns your <code>.c</code> file into a program, and then you run that program. With gcc installed (Linux, macOS, or Windows through WSL or MSYS2):</p>
+<h2>How to run C</h2>
+<p>Python runs a file directly. C has a build step first. The compiler turns your <code>.c</code> file into a program, and then you run that program. With gcc installed on Linux, macOS, or Windows through WSL or MSYS2, run these two commands.</p>
 <pre class="cc">gcc pressure.c -o pressure     # compile (add -Wall to see every warning)
 ./pressure                     # run   (Windows: pressure.exe)</pre>
 <p>Every time you edit the code, compile again before running. If you'd rather not install anything, any online C compiler works for these activities.</p>
@@ -180,15 +180,15 @@ for i in range(1, n):
 <h2>Six topics, six activities</h2>
 <div class="cards">
 
-<article class="card"><span class="num">Topic 1</span><h3>Compiled vs interpreted</h3>
-<p>C is <strong>compiled</strong>: the whole program is translated to machine code before it runs, so many mistakes stop the build. Python is <strong>interpreted</strong>: it starts instantly, but a mistake inside a branch is found only when that line actually runs.</p>
+<article class="card"><span class="num">Topic 1</span><h3>Compiled and interpreted</h3>
+<p>C is <strong>compiled</strong>. The whole program is translated to machine code before it runs, so many mistakes stop the build. Python is <strong>interpreted</strong>. It starts at once, but it finds a mistake inside a branch only when that line runs.</p>
 <div class="act"><b>Activity</b>
 <p>A script checks reactor temperature every hour. Inside <code>if T &gt; 450:</code> you typed <code>shutdwon()</code> instead of <code>shutdown()</code>. During testing the reactor never goes above 450. When is the typo caught in Python? In C?</p>
 <details><summary>Show solution</summary>
-<p><strong>Python:</strong> only when T first goes above 450, as a <code>NameError</code> at the worst possible moment. <strong>C:</strong> before the program can ever run. gcc 14 and newer reject the call to an undeclared function as a compile error<sup><a href="#s1">1</a></sup>. Older gcc (13 and earlier) only gives a warning, but the build still fails at the linking step because no function called <code>shutdwon</code> exists<sup><a href="#s2">2</a></sup>.</p>
+<p><strong>Python</strong> catches it only when T first goes above 450, as a <code>NameError</code> at the worst possible moment. <strong>C</strong> catches it before the program can run. gcc 14 and newer reject the call to an undeclared function as a compile error<sup><a href="#s1">1</a></sup>. gcc 13 and earlier only give a warning, but the build still fails at the linking step because no function called <code>shutdwon</code> exists<sup><a href="#s2">2</a></sup>.</p>
 </details></div></article>
 
-<article class="card"><span class="num">Topic 2</span><h3>Static vs dynamic types</h3>
+<article class="card"><span class="num">Topic 2</span><h3>Static and dynamic types</h3>
 <p>In C every variable has a fixed type that you declare. In Python the <em>value</em> carries its type, and a name can hold anything.</p>
 <div class="pair">
 <pre class="cc">/* C */
@@ -202,10 +202,10 @@ n = "three"   # allowed</pre></div>
 <div class="act"><b>Activity</b>
 <p>What value is stored by <code>int T = 298.15;</code> in C, and by <code>T = 298.15</code> in Python? How much would the difference change an Arrhenius rate constant with E<sub>a</sub> = 100 kJ/mol?</p>
 <details><summary>Show solution</summary>
-<p>C throws away the fractional part and stores <strong>298</strong><sup><a href="#s8">8</a></sup>. Python keeps <strong>298.15</strong> as a float. From the Arrhenius equation<sup><a href="#s13">13</a></sup>, ln(k₂/k₁) = −(E<sub>a</sub>/R)(1/T₂ − 1/T₁) = (100,000 / 8.314)(1/298 − 1/298.15) ≈ 0.020, so the C value of k comes out about <strong>2% too low</strong>. That's a silent error in every result built on it, and it grows with larger E<sub>a</sub>. The fix: declare temperatures as <code>double</code>.</p>
+<p>C throws away the fractional part and stores <strong>298</strong><sup><a href="#s8">8</a></sup>. Python keeps <strong>298.15</strong> as a float. From the Arrhenius equation<sup><a href="#s13">13</a></sup>, ln(k₂/k₁) = −(E<sub>a</sub>/R)(1/T₂ − 1/T₁) = (100,000 / 8.314)(1/298 − 1/298.15) ≈ 0.020, so the C value of k comes out about <strong>2% too low</strong>. That's a silent error in every result built on it, and it grows with larger E<sub>a</sub>. To fix it, declare temperatures as <code>double</code>.</p>
 </details></div></article>
 
-<article class="card"><span class="num">Topic 3</span><h3>Memory: you vs the garbage collector</h3>
+<article class="card"><span class="num">Topic 3</span><h3>Manual memory and garbage collection</h3>
 <p>In C you request memory with <code>malloc</code> and must give it back with <code>free</code><sup><a href="#s9">9</a></sup>. Python counts the references to each object and frees it automatically when nothing points to it anymore<sup><a href="#s4">4</a></sup>. That's easier, but every object carries the extra bookkeeping.</p>
 <pre class="cc">int n = 5000;                       /* grid points */
 for (int run = 0; run &lt; 1000; run++) {
@@ -220,16 +220,16 @@ for (int run = 0; run &lt; 1000; run++) {
 </details></div></article>
 
 <article class="card"><span class="num">Topic 4</span><h3>Runtime and resource use</h3>
-<p>The interpreter's costs show up as <strong>CPU time</strong> (extra steps per operation) and <strong>memory</strong> (every number is a full object). A C <code>double</code> takes 8 bytes<sup><a href="#s7">7</a></sup>. A Python float is a 24-byte object<sup><a href="#s5">5</a></sup>, and a list also stores an 8-byte pointer to each one<sup><a href="#s6">6</a></sup>.</p>
+<p>The interpreter costs <strong>CPU time</strong>, because each operation takes extra steps, and <strong>memory</strong>, because every number is a full object. A C <code>double</code> takes 8 bytes<sup><a href="#s7">7</a></sup>. A Python float is a 24-byte object<sup><a href="#s5">5</a></sup>, and a list also stores an 8-byte pointer to each one<sup><a href="#s6">6</a></sup>.</p>
 <div class="bars" role="img" aria-label="Memory for one million temperature readings: C array 8 megabytes, NumPy array 8 megabytes, Python list about 32 megabytes">
 <div class="bar"><span>C array</span><i style="width:25%;background:var(--c)"></i><span>8 MB</span></div>
 <div class="bar"><span>NumPy array</span><i style="width:25%;background:var(--py);opacity:.55"></i><span>8 MB</span></div>
 <div class="bar"><span>Python list</span><i style="width:100%;background:var(--py)"></i><span>≈32 MB</span></div>
 <span class="num" style="font-weight:500">Memory for 1 million readings</span></div>
 <div class="act"><b>Activity</b>
-<p>A plant historian logs one temperature per second for a year (about 31.5 million readings). Estimate the memory needed for a C <code>double</code> array and for a plain Python list of floats.</p>
+<p>A plant historian logs one temperature per second for a year, which is about 31.5 million readings. Estimate the memory needed for a C <code>double</code> array and for a plain Python list of floats.</p>
 <details><summary>Show solution</summary>
-<p><strong>C:</strong> 31.5 M × 8 B ≈ <strong>252 MB</strong>. <strong>Python list:</strong> 31.5 M × (24 B object + 8 B pointer) ≈ <strong>1.0 GB</strong>, about 4× more. A NumPy array stores raw doubles the way C does<sup><a href="#s10">10</a></sup>, so it comes back down to about 252 MB.</p>
+<p>A C array needs 31.5 M × 8 B ≈ <strong>252 MB</strong>. A plain Python list needs 31.5 M × (24 B object + 8 B pointer) ≈ <strong>1.0 GB</strong>, about 4× more. A NumPy array stores raw doubles the way C does<sup><a href="#s10">10</a></sup>, so it comes back down to about 252 MB.</p>
 </details></div></article>
 
 <article class="card"><span class="num">Topic 5</span><h3>Syntax side by side</h3>
@@ -270,23 +270,23 @@ int main(void) {
 }</pre>
 </details></div></article>
 
-<article class="card"><span class="num">Topic 6</span><h3>Picking the tool as a ChemE</h3>
-<p>Neither language wins everywhere. Python's science libraries are built on compiled code: NumPy runs its loops in C<sup><a href="#s10">10</a></sup>, and SciPy wraps proven Fortran, C and C++ routines<sup><a href="#s12">12</a></sup>. So you get fast math with easy syntax. Write C when the code itself must be fast, small, or close to the hardware.</p>
+<article class="card"><span class="num">Topic 6</span><h3>Picking a language as a chemical engineer</h3>
+<p>Neither language wins everywhere. Python's science libraries are built on compiled code. NumPy runs its loops in C<sup><a href="#s10">10</a></sup>, and SciPy wraps proven Fortran, C and C++ routines<sup><a href="#s12">12</a></sup>. So you get fast math with easy syntax. Write C when the code itself must be fast, small, or close to the hardware.</p>
 <div class="pair" style="font-size:15px">
 <div class="box py"><b class="tp">Reach for Python</b><br>lab data analysis and plots<br>curve fitting and regression<br>solving ODEs with SciPy<br>quick one-off calculations</div>
 <div class="box cc"><b class="tc">Reach for C</b><br>firmware on small sensor chips<br>real-time control loops<br>large custom simulation solvers<br>speeding up one slow function</div></div>
 <div class="act"><b>Activity</b>
 <p>Pick a language for each task: (a) fitting rate constants to 40 lab data points, (b) firmware for a low-cost pH sensor chip, (c) a finite-difference heat-exchanger model with 10⁸ grid updates per run.</p>
 <details><summary>Show solution</summary>
-<p>(a) <strong>Python.</strong> The data set is tiny, and <code>scipy.optimize</code> fits it in a few lines. (b) <strong>C.</strong> Low-cost chips have very little memory and no operating system to host an interpreter. (c) <strong>C</strong>, or Python with NumPy so the inner loop runs in compiled code. A plain Python loop would be roughly 20× slower (see the measured numbers above).</p>
+<p>(a) <strong>Python.</strong> The data set is tiny, and <code>scipy.optimize</code> fits it in a few lines. (b) <strong>C.</strong> Low-cost chips have very little memory and no operating system to host an interpreter. (c) <strong>C</strong>, or Python with NumPy so the inner loop runs in compiled code. A plain Python loop would be about 22× slower, as measured above.</p>
 </details></div></article>
 
 </div></div></section>
 
 <style>.take{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px;border-top:2px solid var(--ink);padding-top:22px}.take p{color:var(--mute)}</style>
 <section class="band" id="takeaways"><div class="wrap take">
-<div><b class="tp">Python trades speed for your time</b><p>No compile step, no type declarations, no manual memory. Ideal when the bottleneck is you, not the CPU.</p></div>
-<div><b class="tc">C trades your time for speed</b><p>More to write and more ways to crash, but every instruction runs at full hardware speed with minimal memory.</p></div>
+<div><b class="tp">Python trades speed for your time</b><p>Python has no compile step, no type declarations, and no manual memory management. Use it when your time matters more than CPU time.</p></div>
+<div><b class="tc">C trades your time for speed</b><p>You write more code and have more ways to crash, but every instruction runs at full hardware speed with little memory.</p></div>
 <div><b>Best of both</b><p>Write in Python, and let NumPy and SciPy run the heavy loops in compiled code underneath.</p></div>
 </div></section>
 
@@ -294,23 +294,23 @@ int main(void) {
 <section class="band" id="sources" style="background:var(--card)"><div class="wrap" style="display:grid;gap:16px">
 <h2>Sources</h2>
 <ol>
-<li id="s1">GCC Project. “Porting to GCC 14: Implicit function declarations.” <a href="https://gcc.gnu.org/gcc-14/porting_to.html">gcc.gnu.org/gcc-14/porting_to.html</a></li>
-<li id="s2">Arsenović, A. “gcc-14: -Wimplicit-function-declaration was promoted to an error.” gcc-help mailing list, Sep. 2024. <a href="https://gcc.gnu.org/pipermail/gcc-help/2024-September/143749.html">gcc.gnu.org/pipermail/gcc-help/2024-September/143749.html</a></li>
-<li id="s3">Python Software Foundation. “dis: Disassembler for Python bytecode.” Python documentation. <a href="https://docs.python.org/3/library/dis.html">docs.python.org/3/library/dis.html</a></li>
-<li id="s4">CPython developers. “Garbage collector design.” CPython InternalDocs. <a href="https://chromium.googlesource.com/external/github.com/python/cpython/+/c8ca336e6b321a4ff680ea426cc8a84bfb599bd2/InternalDocs/garbage_collector.md">mirror of github.com/python/cpython/InternalDocs/garbage_collector.md</a></li>
-<li id="s5">Hellmann, D. “sys: Memory Management and Limits.” Python 3 Module of the Week (int 28 B, float 24 B from <code>sys.getsizeof</code>). <a href="https://pymotw.com/3/sys/limits.html">pymotw.com/3/sys/limits.html</a>. Also confirmed by the author's own run (source 14).</li>
-<li id="s6">Envato Tuts+. “Understand How Much Memory Your Python Objects Use” (lists hold 8-byte pointers on 64-bit CPython). <a href="https://code.tutsplus.com/understand-how-much-memory-your-python-objects-use--cms-25609t">code.tutsplus.com/understand-how-much-memory-your-python-objects-use--cms-25609t</a></li>
-<li id="s7">Microsoft. “Storage of basic types” (int 4 bytes, double 8 bytes). Microsoft Learn, C language reference. <a href="https://learn.microsoft.com/en-us/cpp/c-language/storage-of-basic-types">learn.microsoft.com/en-us/cpp/c-language/storage-of-basic-types</a>. Sizes are typical, not guaranteed by the C standard on every platform.</li>
-<li id="s8">Microsoft. “Floating to Integral” (fractional part is truncated, no rounding). <a href="https://learn.microsoft.com/en-us/previous-versions/visualstudio/visual-studio-2010/fb7fdy7e(v=vs.100)">learn.microsoft.com/…/fb7fdy7e(v=vs.100)</a></li>
-<li id="s9">Carnegie Mellon SEI. “MEM31-C. Free dynamically allocated memory when no longer needed.” SEI CERT C Coding Standard. <a href="https://wiki.sei.cmu.edu/confluence/display/c/MEM31-C.+Free+dynamically+allocated+memory+when+no+longer+needed">wiki.sei.cmu.edu/…/MEM31-C</a>. See also W3Schools, “C Deallocate Memory.” <a href="https://www.w3schools.com/C/c_memory_deallocate.php">w3schools.com/C/c_memory_deallocate.php</a></li>
-<li id="s10">NumPy Developers. “What is NumPy?” (vectorized operations run in pre-compiled C). <a href="https://numpy.org/devdocs/user/whatisnumpy.html">numpy.org/devdocs/user/whatisnumpy.html</a></li>
-<li id="s11">Virtanen, P. et al. “SciPy 1.0: Fundamental Algorithms for Scientific Computing in Python.” <em>Nature Methods</em> 17, 261–272 (2020) (CPython is written in C and Python). <a href="https://arxiv.org/pdf/1907.10121">arxiv.org/pdf/1907.10121</a></li>
+<li id="s1">GCC Project. "Porting to GCC 14: Implicit function declarations." <a href="https://gcc.gnu.org/gcc-14/porting_to.html">gcc.gnu.org/gcc-14/porting_to.html</a></li>
+<li id="s2">Arsenović, A. "gcc-14: -Wimplicit-function-declaration was promoted to an error." gcc-help mailing list, Sep. 2024. <a href="https://gcc.gnu.org/pipermail/gcc-help/2024-September/143749.html">gcc.gnu.org/pipermail/gcc-help/2024-September/143749.html</a></li>
+<li id="s3">Python Software Foundation. "dis: Disassembler for Python bytecode." Python documentation. <a href="https://docs.python.org/3/library/dis.html">docs.python.org/3/library/dis.html</a></li>
+<li id="s4">CPython developers. "Garbage collector design." CPython InternalDocs. <a href="https://chromium.googlesource.com/external/github.com/python/cpython/+/c8ca336e6b321a4ff680ea426cc8a84bfb599bd2/InternalDocs/garbage_collector.md">mirror of github.com/python/cpython/InternalDocs/garbage_collector.md</a></li>
+<li id="s5">Hellmann, D. "sys: Memory Management and Limits." Python 3 Module of the Week (int 28 B, float 24 B from <code>sys.getsizeof</code>). <a href="https://pymotw.com/3/sys/limits.html">pymotw.com/3/sys/limits.html</a>. The authors' own run, source 14, gives the same sizes.</li>
+<li id="s6">Envato Tuts+. "Understand How Much Memory Your Python Objects Use" (lists hold 8-byte pointers on 64-bit CPython). <a href="https://code.tutsplus.com/understand-how-much-memory-your-python-objects-use--cms-25609t">code.tutsplus.com/understand-how-much-memory-your-python-objects-use--cms-25609t</a></li>
+<li id="s7">Microsoft. "Storage of basic types" (int 4 bytes, double 8 bytes). Microsoft Learn, C language reference. <a href="https://learn.microsoft.com/en-us/cpp/c-language/storage-of-basic-types">learn.microsoft.com/en-us/cpp/c-language/storage-of-basic-types</a>. Sizes are typical, not guaranteed by the C standard on every platform.</li>
+<li id="s8">Microsoft. "Floating to Integral" (fractional part is truncated, no rounding). <a href="https://learn.microsoft.com/en-us/previous-versions/visualstudio/visual-studio-2010/fb7fdy7e(v=vs.100)">learn.microsoft.com/…/fb7fdy7e(v=vs.100)</a></li>
+<li id="s9">Carnegie Mellon SEI. "MEM31-C. Free dynamically allocated memory when no longer needed." SEI CERT C Coding Standard. <a href="https://wiki.sei.cmu.edu/confluence/display/c/MEM31-C.+Free+dynamically+allocated+memory+when+no+longer+needed">wiki.sei.cmu.edu/…/MEM31-C</a>. See also W3Schools, "C Deallocate Memory." <a href="https://www.w3schools.com/C/c_memory_deallocate.php">w3schools.com/C/c_memory_deallocate.php</a></li>
+<li id="s10">NumPy Developers. "What is NumPy?" (vectorized operations run in pre-compiled C). <a href="https://numpy.org/devdocs/user/whatisnumpy.html">numpy.org/devdocs/user/whatisnumpy.html</a></li>
+<li id="s11">Virtanen, P. et al. "SciPy 1.0: Fundamental Algorithms for Scientific Computing in Python." <em>Nature Methods</em> 17, 261–272 (2020) (CPython is written in C and Python). <a href="https://arxiv.org/pdf/1907.10121">arxiv.org/pdf/1907.10121</a></li>
 <li id="s12">SciPy Developers. SciPy home page (wraps optimized Fortran, C and C++). <a href="https://scipy.org/">scipy.org</a></li>
-<li id="s13">Verret, Qiao &amp; Barghout. “2.6: Arrhenius Equation.” <em>Foundations of Chemical and Biological Engineering I</em>, Engineering LibreTexts. <a href="https://eng.libretexts.org/Bookshelves/Chemical_Engineering/Foundations_of_Chemical_and_Biological_Engineering_I_(Verret_Qiao_Barghout)/02%3A_Reaction_Chemistry/2.06%3A_Arrhenius_Equation">eng.libretexts.org/…/2.06: Arrhenius Equation</a></li>
+<li id="s13">Verret, Qiao &amp; Barghout. "2.6: Arrhenius Equation." <em>Foundations of Chemical and Biological Engineering I</em>, Engineering LibreTexts. <a href="https://eng.libretexts.org/Bookshelves/Chemical_Engineering/Foundations_of_Chemical_and_Biological_Engineering_I_(Verret_Qiao_Barghout)/02%3A_Reaction_Chemistry/2.06%3A_Arrhenius_Equation">eng.libretexts.org/…/2.06: Arrhenius Equation</a></li>
 <li id="s14">Saunders, L. &amp; Serratos, M. Original benchmark, Dec. 2026: gcc 13.3 with <code>-O2</code>, Python 3.13, Linux x86-64. Summing loop and insertion-sort race (20,000 doubles; built-in sorts on 1,000,000). The code is in the benchmark sections above.</li>
 </ol>
 </div></section>
 
-<footer class="band" style="padding-block:24px"><div class="wrap meta">CHEE 205 Final Replacement Project 2 · Liam Saunders &amp; Martin Serratos · University of Arizona</div></footer>
+<footer class="band" style="padding-block:24px"><div class="wrap meta">CHEE 205 Final Replacement Project 2 · Liam Saunders and Martin Serratos · University of Arizona</div></footer>
 </body>
 </html>
