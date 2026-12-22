@@ -25,6 +25,7 @@ This file is a plain-text summary of my background for recruiters and the AI too
 - Process Flow Diagram Simulator (JavaScript, Three.js): drag-and-drop flowsheet workspace that solves material and energy balances, including recycle and purge, with Wegstein acceleration. It has practice problems and a 3D plant view. https://liamsaun.github.io/pfd-simulator.html
 - Low-Cost Prosthetic Hand (University of Arizona, 2024 to 2025): modular 3D-printed hand designed in SolidWorks with cable-driven fingers, under $20 in materials, 25 lb grip strength, actuated by MG996R servos controlled from an Arduino over serial. https://liamsaun.github.io/project-prosthetics.html
 - Gesture Recognition (Python, JavaScript): a MediaPipe and OpenCV hand-landmark program, ported into a real-time recognizer that runs in the browser. https://liamsaun.github.io/gesture-recognizer.html
+- Pixel 5a Phonebox (December 2026, in progress): a spare Android phone turned into a Stream Deck style desk panel using the open source PhoneBox app, with a two-part snap-fit case designed for 3D printing over three versions. CAD code written with Claude. Not yet printed. https://liamsaun.github.io/project-phonebox.html
 
 ## Skills
 - Programming: Python, MATLAB, C, C#, JavaScript, Arduino
