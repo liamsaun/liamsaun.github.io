@@ -14,67 +14,45 @@
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Crimson+Pro:wght@300;400;600&display=swap" rel="stylesheet">
     <style>
         :root {
-            --primary: #0a0a0a;
             --secondary: #f5f5f5;
-            --accent: #2563eb;
-            --border: #e5e5e5;
+            --panel: #ffffff;
+            --accent: #1d4ed8;
+            --border: #d4d4d4;
             --text: #171717;
-            --text-secondary: #737373;
-            --spacing: 1.5rem;
+            --text-secondary: #595959;
+            --field: #1d4ed8;
         }
 
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
+        body.dark-mode {
+            --secondary: #111827;
+            --panel: #1f2937;
+            --accent: #93c5fd;
+            --border: #374151;
+            --text: #f5f5f4;
+            --text-secondary: #cbd5e1;
         }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; scroll-padding-top: 6rem; }
 
         body {
             font-family: 'Crimson Pro', serif;
             background: var(--secondary);
             color: var(--text);
             line-height: 1.6;
-            overflow-x: hidden;
         }
 
-        #network-background {
-            position: fixed;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            z-index: 0;
-            opacity: 0.55;
-        }
+        a:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 
-        body > nav,
-        body > section,
-        body > footer {
-            position: relative;
-            z-index: 1;
-        }
+        .wrap { max-width: 1200px; margin: 0 auto; padding: 0 2rem; }
 
         /* Navigation */
         nav {
-            position: fixed;
+            position: sticky;
             top: 0;
-            width: 100%;
-            background: rgba(245, 245, 245, 0.9);
-            backdrop-filter: blur(10px);
-            border-bottom: 1px solid var(--border);
             z-index: 1000;
-            animation: slideDown 0.6s ease-out;
-        }
-
-        @keyframes slideDown {
-            from {
-                transform: translateY(-100%);
-                opacity: 0;
-            }
-            to {
-                transform: translateY(0);
-                opacity: 1;
-            }
+            background: var(--secondary);
+            border-bottom: 1px solid var(--border);
         }
 
         nav .container {
@@ -84,454 +62,160 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-        }
-
-        nav .logo {
             font-family: 'IBM Plex Mono', monospace;
-            font-size: 1.1rem;
-            font-weight: 600;
-            letter-spacing: -0.02em;
         }
 
-        nav ul {
-            display: flex;
-            gap: 2.5rem;
-            list-style: none;
-        }
+        nav .logo { font-size: 1.1rem; font-weight: 600; letter-spacing: -0.02em; }
+        nav ul { display: flex; gap: 2.5rem; list-style: none; }
+        nav li a { font-size: 0.85rem; color: var(--text); text-decoration: none; }
+        nav li a:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 0.35em; }
 
-        nav a {
-            font-family: 'IBM Plex Mono', monospace;
-            font-size: 0.85rem;
-            text-decoration: none;
-            color: var(--text);
-            transition: color 0.3s ease;
-            position: relative;
-        }
+        /* Hero: a flat blue field with a working McCabe-Thiele diagram */
+        .hero { background: var(--field); color: white; }
 
-        nav a::after {
-            content: '';
-            position: absolute;
-            bottom: -4px;
-            left: 0;
-            width: 0;
-            height: 1px;
-            background: var(--accent);
-            transition: width 0.3s ease;
-        }
-
-        nav a:hover::after {
-            width: 100%;
-        }
-
-        nav a:hover {
-            color: var(--accent);
-        }
-
-        /* Hero Section */
-        .hero {
-            margin-top: 80px;
-            padding: 8rem 2rem 6rem;
-            max-width: 1200px;
-            margin-left: auto;
-            margin-right: auto;
-            opacity: 0;
-            animation: fadeInUp 0.8s ease-out 0.3s forwards;
-        }
-
-        @keyframes fadeInUp {
-            from {
-                opacity: 0;
-                transform: translateY(30px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
+        .hero .wrap {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+            gap: 4rem;
+            align-items: center;
+            padding-top: 4rem;
+            padding-bottom: 4rem;
         }
 
         .hero h1 {
-            font-size: clamp(2.5rem, 6vw, 5rem);
-            font-weight: 300;
-            line-height: 1.1;
-            margin-bottom: 1.5rem;
-            letter-spacing: -0.02em;
-        }
-
-        .hero h1 strong {
+            font-size: clamp(3rem, 6vw, 5.25rem);
             font-weight: 600;
-            display: block;
-            background: linear-gradient(135deg, var(--accent), #1d4ed8);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
+            line-height: 1;
+            letter-spacing: -0.025em;
+            margin-bottom: 1.75rem;
         }
 
-        .hero p {
-            font-size: 1.25rem;
-            color: var(--text-secondary);
-            max-width: 600px;
-            margin-bottom: 2.5rem;
-            line-height: 1.7;
-        }
+        .hero p { max-width: 34ch; font-size: 1.4rem; line-height: 1.5; }
+        .hero .student-status { margin-top: 1rem; font-size: 1.15rem; color: #dbeafe; }
+        .hero a:focus-visible, .contact a:focus-visible { outline-color: white; }
 
-        .student-status {
+        .button {
             display: inline-block;
-            margin-bottom: 1.5rem;
-            padding: 0.5rem 0.75rem;
-            border-left: 3px solid var(--accent);
+            margin-top: 2.25rem;
+            padding: 0.95rem 1.75rem;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.95rem;
             background: white;
-            font-family: 'IBM Plex Mono', monospace;
-            font-size: 0.8rem;
-            color: var(--text-secondary);
-        }
-
-        .cta-button {
-            display: inline-block;
-            font-family: 'IBM Plex Mono', monospace;
-            font-size: 0.9rem;
-            padding: 1rem 2rem;
-            background: var(--primary);
-            color: white;
+            color: #1e3a8a;
             text-decoration: none;
-            border: 1px solid var(--primary);
-            transition: all 0.3s ease;
-            position: relative;
-            overflow: hidden;
         }
 
-        .cta-button::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: -100%;
-            width: 100%;
-            height: 100%;
-            background: var(--accent);
-            transition: left 0.3s ease;
-            z-index: -1;
-        }
+        .button:hover { background: #dbeafe; }
 
-        .cta-button:hover::before {
-            left: 0;
-        }
+        .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+        .chart text { fill: #dbeafe; font: 15px 'Crimson Pro', serif; }
+        .chart .axis { fill: none; stroke: #dbeafe; stroke-width: 1.5; }
+        .chart .diagonal { stroke: #93c5fd; stroke-width: 1; stroke-dasharray: 4 5; }
+        .chart .equilibrium { fill: none; stroke: #93c5fd; stroke-width: 2.5; }
+        .chart .operating { fill: none; stroke: #93c5fd; stroke-width: 1.5; }
+        .chart .steps { fill: none; stroke: white; stroke-width: 3; stroke-linejoin: round; }
 
-        .cta-button:hover {
-            border-color: var(--accent);
-        }
-
-        /* Projects Section */
-        .projects {
-            max-width: 1200px;
-            margin: 6rem auto;
-            padding: 0 2rem;
-        }
-
-        .section-title {
-            font-family: 'IBM Plex Mono', monospace;
-            font-size: 0.9rem;
-            text-transform: uppercase;
-            letter-spacing: 0.15em;
-            color: var(--text-secondary);
-            margin-bottom: 3rem;
-            opacity: 0;
-            animation: fadeInUp 0.6s ease-out 0.5s forwards;
-        }
-
-        .project-grid {
+        .chart-control {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
-            gap: 2rem;
-        }
-
-        .project-card {
-            background: white;
-            border: 1px solid var(--border);
-            padding: 2.5rem;
-            transition: all 0.3s ease;
-            position: relative;
-            opacity: 0;
-            animation: fadeInUp 0.6s ease-out forwards;
-        }
-
-        .project-card:nth-child(1) { animation-delay: 0.6s; }
-        .project-card:nth-child(2) { animation-delay: 0.7s; }
-        .project-card:nth-child(3) { animation-delay: 0.8s; }
-        .project-card:nth-child(4) { animation-delay: 0.9s; }
-        .project-card:nth-child(5) { animation-delay: 1s; }
-
-        .project-card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 4px;
-            height: 0;
-            background: var(--accent);
-            transition: height 0.3s ease;
-        }
-
-        .project-card:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.08);
-        }
-
-        .project-card:hover::before {
-            height: 100%;
-        }
-
-        .project-number {
-            font-family: 'IBM Plex Mono', monospace;
-            font-size: 0.75rem;
-            color: var(--text-secondary);
-            margin-bottom: 1rem;
-        }
-
-        .project-card h3 {
-            font-size: 1.75rem;
-            font-weight: 600;
-            margin-bottom: 1rem;
-            letter-spacing: -0.01em;
-        }
-
-        .project-card p {
-            color: var(--text-secondary);
-            margin-bottom: 1.5rem;
-            line-height: 1.7;
-        }
-
-        .tech-stack {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.5rem;
-            margin-bottom: 1.5rem;
-        }
-
-        .tech-tag {
-            font-family: 'IBM Plex Mono', monospace;
-            font-size: 0.75rem;
-            padding: 0.4rem 0.8rem;
-            background: var(--secondary);
-            border: 1px solid var(--border);
-            color: var(--text);
-        }
-
-        .project-links {
-            display: flex;
-            gap: 1.5rem;
-        }
-
-        .project-link {
-            font-family: 'IBM Plex Mono', monospace;
-            font-size: 0.85rem;
-            text-decoration: none;
-            color: var(--text);
-            display: flex;
+            grid-template-columns: auto minmax(0, 1fr) auto;
+            gap: 1rem;
             align-items: center;
-            gap: 0.5rem;
-            transition: color 0.3s ease;
+            margin-top: 1rem;
+            font-size: 1.15rem;
         }
 
-        .project-link:hover {
-            color: var(--accent);
+        .chart-control input { width: 100%; height: 2.75rem; appearance: none; background: transparent; cursor: pointer; }
+        .chart-control input::-webkit-slider-runnable-track { height: 3px; background: #93c5fd; }
+        .chart-control input::-moz-range-track { height: 3px; background: #93c5fd; }
+        .chart-control input::-webkit-slider-thumb { appearance: none; width: 1.5rem; height: 1.5rem; margin-top: calc(1.5px - 0.75rem); border-radius: 50%; background: white; }
+        .chart-control input::-moz-range-thumb { width: 1.5rem; height: 1.5rem; border: 0; border-radius: 50%; background: white; }
+        .chart-control input:focus-visible { outline: 3px solid white; }
+        .chart-control output { min-width: 7.5rem; text-align: right; font-weight: 600; }
+        .chart .note { max-width: none; font-size: 1.05rem; color: #dbeafe; }
+
+        @media (prefers-reduced-motion: no-preference) {
+            .chart .steps.draw { stroke-dasharray: 1; animation: draw 1.8s ease-out both; }
+            @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
         }
 
-        .project-link::after {
-            content: '→';
-            transition: transform 0.3s ease;
-        }
-
-        .project-link:hover::after {
-            transform: translateX(4px);
-        }
-
-        /* About Section */
-        .about {
-            max-width: 1000px;
-            margin: 8rem auto;
-            padding: 0 2rem;
-            opacity: 0;
-            animation: fadeInUp 0.6s ease-out 1s forwards;
-        }
-
-        .about-layout {
-            display: grid;
-            grid-template-columns: minmax(220px, 0.75fr) minmax(0, 1.25fr);
-            gap: 4rem;
-            align-items: start;
-        }
-
-        .about-photo {
-            width: 100%;
-            aspect-ratio: 4 / 5;
-            object-fit: cover;
-            object-position: 62% 58%;
-            border: 1px solid var(--border);
-            filter: saturate(0.9);
-        }
-
-        .about-photo-caption {
-            margin-top: 0.75rem;
-            color: var(--text-secondary);
-            font-family: 'IBM Plex Mono', monospace;
-            font-size: 0.7rem;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-        }
-
-        .about h2 {
-            font-size: 2.5rem;
-            font-weight: 300;
-            margin-bottom: 2rem;
+        /* Sections */
+        h2 {
+            font-size: clamp(2.25rem, 4vw, 3.25rem);
+            font-weight: 600;
+            line-height: 1.1;
             letter-spacing: -0.02em;
         }
 
-        .about p {
-            font-size: 1.15rem;
-            color: var(--text-secondary);
-            line-height: 1.8;
-            margin-bottom: 1.5rem;
+        main > section:not(.hero, .contact) { padding-top: 6rem; }
+
+        /* Projects */
+        .projects {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 4rem 2.5rem;
+            margin-top: 2.5rem;
         }
 
-        /* Skills Section */
-        .skills {
-            max-width: 1200px;
-            margin: 6rem auto;
-            padding: 0 2rem;
-            opacity: 0;
-            animation: fadeInUp 0.6s ease-out 1s forwards;
+        .project { position: relative; }
+        .project .picture { overflow: hidden; aspect-ratio: 16 / 10; background: #1f2937; }
+        .project .picture > * { display: block; width: 100%; height: 100%; object-fit: cover; }
+        .project h3 { margin-top: 1.25rem; font-size: 1.75rem; font-weight: 600; line-height: 1.2; letter-spacing: -0.01em; }
+        .project p { max-width: 55ch; margin-top: 0.5rem; font-size: 1.15rem; color: var(--text-secondary); }
+        .project a { display: inline-block; margin-top: 0.85rem; font-size: 1.15rem; color: var(--accent); text-underline-offset: 0.25em; }
+
+        /* The link covers the whole project, so the picture is clickable too */
+        .project a::after { content: ''; position: absolute; inset: 0; }
+        .project:hover .picture { outline: 3px solid var(--accent); outline-offset: 4px; }
+
+        .project.wide {
+            grid-column: 1 / -1;
+            display: grid;
+            grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+            gap: 2.5rem;
+            align-items: end;
         }
 
+        .project.wide .picture { aspect-ratio: 1170 / 540; }
+        .project.wide h3 { margin-top: 0; font-size: 2.25rem; }
+
+        .hand line { stroke: #93c5fd; stroke-width: 4; stroke-linecap: round; }
+        .hand circle { fill: white; }
+        .hand text { fill: white; font: 600 24px 'Crimson Pro', serif; }
+
+        /* About */
+        .about {
+            display: grid;
+            grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+            gap: 4rem;
+            align-items: center;
+        }
+
+        .about img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 62% 58%; }
+        .about p { max-width: 60ch; margin-top: 1.25rem; font-size: 1.2rem; line-height: 1.7; color: var(--text-secondary); }
+
+        /* Skills */
         .skills-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 3rem;
-            margin-top: 3rem;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 2.5rem;
+            margin-top: 2.5rem;
         }
 
-        .skill-category h3 {
-            font-family: 'IBM Plex Mono', monospace;
-            font-size: 0.9rem;
-            font-weight: 600;
-            margin-bottom: 1.5rem;
-            text-transform: uppercase;
-            letter-spacing: 0.1em;
-        }
+        .skill-category h3 { padding-bottom: 0.75rem; border-bottom: 2px solid var(--text); font-size: 1.3rem; font-weight: 600; }
+        .skill-list { list-style: none; margin-top: 0.75rem; }
+        .skill-list li { padding: 0.25rem 0; font-size: 1.15rem; color: var(--text-secondary); }
 
-        .skill-list {
-            list-style: none;
-            display: flex;
-            flex-direction: column;
-            gap: 0.75rem;
-        }
-
-        .skill-list li {
-            font-size: 1.05rem;
-            color: var(--text-secondary);
-            padding-left: 1.5rem;
-            position: relative;
-        }
-
-        .skill-list li::before {
-            content: '▹';
-            position: absolute;
-            left: 0;
-            color: var(--accent);
-        }
-
-        /* Contact Section */
-        .contact {
-            max-width: 800px;
-            margin: 8rem auto 4rem;
-            padding: 0 2rem;
-            text-align: center;
-        }
-
-        .contact h2 {
-            font-size: 2.5rem;
-            font-weight: 300;
-            margin-bottom: 1.5rem;
-            letter-spacing: -0.02em;
-        }
-
-        .contact p {
-            font-size: 1.15rem;
-            color: var(--text-secondary);
-            margin-bottom: 2.5rem;
-            line-height: 1.7;
-        }
+        /* Contact */
+        .contact { margin-top: 7rem; background: var(--field); color: white; }
+        .contact .wrap { padding-top: 5rem; padding-bottom: 5rem; }
+        .contact p { max-width: 50ch; margin-top: 1rem; font-size: 1.3rem; line-height: 1.5; }
 
         /* Footer */
-        footer {
-            border-top: 1px solid var(--border);
-            padding: 3rem 2rem;
-            text-align: center;
-        }
-
-        footer p {
-            font-family: 'IBM Plex Mono', monospace;
-            font-size: 0.85rem;
-            color: var(--text-secondary);
-        }
-
-        .social-links {
-            display: flex;
-            justify-content: center;
-            gap: 2rem;
-            margin-bottom: 1.5rem;
-        }
-
-        .social-links a {
-            font-family: 'IBM Plex Mono', monospace;
-            font-size: 0.9rem;
-            text-decoration: none;
-            color: var(--text);
-            transition: color 0.3s ease;
-        }
-
-        .social-links a:hover {
-            color: var(--accent);
-        }
-
-        /* Responsive */
-        @media (max-width: 768px) {
-            nav ul {
-                gap: 1.5rem;
-            }
-
-            .hero {
-                padding: 5rem 1.5rem 4rem;
-            }
-
-            .project-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .skills-grid {
-                grid-template-columns: 1fr;
-                gap: 2rem;
-            }
-
-            .about-layout {
-                grid-template-columns: 1fr;
-                gap: 2rem;
-            }
-
-            .about-photo {
-                max-width: 360px;
-            }
-        }
-
-        /* Scroll animations */
-        .fade-in-section {
-            opacity: 0;
-            transform: translateY(30px);
-            transition: opacity 0.6s ease-out, transform 0.6s ease-out;
-        }
-
-        .fade-in-section.visible {
-            opacity: 1;
-            transform: translateY(0);
-        }
+        footer { padding: 2.5rem 0; font-family: 'IBM Plex Mono', monospace; font-size: 0.85rem; color: var(--text-secondary); }
+        footer .wrap { display: flex; flex-wrap: wrap; gap: 1rem 2rem; justify-content: space-between; padding-right: 6rem; }
+        .social-links { display: flex; gap: 2rem; }
+        .social-links a { color: var(--text); }
+        .social-links a:hover { color: var(--accent); }
 
         .theme-toggle {
             position: fixed;
@@ -540,43 +224,45 @@
             z-index: 1100;
             width: 2.8rem;
             height: 2.8rem;
-            border: 1px solid var(--text);
+            border: 1px solid var(--border);
             border-radius: 50%;
-            background: var(--primary);
-            color: white;
-            padding: 0;
-            font-family: 'IBM Plex Mono', monospace;
-            font-size: 1.1rem;
+            background: var(--panel);
+            color: var(--text);
+            font: 1.1rem 'IBM Plex Mono', monospace;
             cursor: pointer;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
         }
 
-        .theme-toggle:hover { background: var(--accent); border-color: var(--accent); }
+        .theme-toggle:hover { border-color: var(--accent); color: var(--accent); }
 
-        body.dark-mode {
-            --primary: #f5f5f4;
-            --secondary: #111827;
-            --border: #374151;
-            --text: #f5f5f4;
-            --text-secondary: #cbd5e1;
+        /* Responsive */
+        @media (max-width: 900px) {
+            .hero .wrap, .about, .project.wide { grid-template-columns: minmax(0, 1fr); }
+            .hero .wrap { gap: 3rem; }
+            .project.wide { gap: 1.25rem; }
+            .project.wide h3 { font-size: 1.75rem; }
+            .skills-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .about { gap: 2rem; }
+            .about img { max-width: 420px; }
         }
 
-        body.dark-mode nav { background: rgba(17, 24, 39, 0.93); }
-        body.dark-mode .project-card,
-        body.dark-mode .student-status,
-        body.dark-mode .tech-tag,
-        body.dark-mode .cta-button,
-        body.dark-mode .theme-toggle { background: #1f2937; }
-        body.dark-mode .cta-button,
-        body.dark-mode .theme-toggle { color: var(--text); }
-        body.dark-mode .hero h1 strong { background: none; color: #93c5fd; -webkit-text-fill-color: #93c5fd; }
+        @media (max-width: 600px) {
+            .wrap { padding-left: 1.5rem; padding-right: 1.5rem; }
+            nav .container { flex-wrap: wrap; gap: 0.5rem 1.5rem; padding: 0.9rem 1.5rem; }
+            nav ul { gap: 1.25rem; }
+            .hero .wrap { padding-top: 2.5rem; padding-bottom: 3rem; }
+            .projects { grid-template-columns: minmax(0, 1fr); gap: 3rem; }
+            main > section:not(.hero, .contact) { padding-top: 4.5rem; }
+            .contact { margin-top: 5rem; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+        }
     </style>
 </head>
 <body>
-    <canvas id="network-background" aria-hidden="true"></canvas>
     <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode" aria-pressed="false">☾</button>
 
-    <!-- Navigation -->
     <nav>
         <div class="container">
             <div class="logo">Liam Saunders</div>
@@ -589,141 +275,141 @@
         </div>
     </nav>
 
-    <!-- Hero Section -->
-    <section class="hero">
-        <h1>
-            I build simulators <strong>and prototypes</strong>
-        </h1>
-        <div class="student-status" id="student-status" aria-live="polite">Chemical engineering student | Class of 2029</div>
-        <p>
-            I study chemical engineering at the University of Arizona. I work on process design and materials, and I build models to understand them.
-        </p>
-        <a href="#projects" class="cta-button">View my work</a>
-    </section>
-
-    <!-- Projects Section -->
-    <section id="projects" class="projects">
-        <h2 class="section-title">Selected projects</h2>
-        <div class="project-grid">
-            <article class="project-card">
-                <div class="project-number">01</div>
-                <h3>Gesture recognition</h3>
-                <p>
-                    My Python MediaPipe and OpenCV hand-tracking program, rebuilt to run live in the browser on your camera.
-                </p>
-                <div class="tech-stack">
-                    <span class="tech-tag">MediaPipe</span>
-                    <span class="tech-tag">OpenCV concept</span>
-                    <span class="tech-tag">Python</span>
-                    <span class="tech-tag">JavaScript</span>
+    <main>
+        <section class="hero">
+            <div class="wrap">
+                <div>
+                    <h1>I build simulators and prototypes</h1>
+                    <p>I study chemical engineering at the University of Arizona. I work on process design and materials, and I build models to understand them.</p>
+                    <p class="student-status" id="student-status">Chemical engineering student, class of 2029</p>
+                    <a href="#projects" class="button">View my work</a>
                 </div>
-                <div class="project-links">
-                    <a href="gesture-recognizer.html" class="project-link">Try the demo</a>
-                    <a href="gesture-recognizer.html#demo-title" class="project-link">View the pipeline</a>
+                <div class="chart">
+                    <svg viewBox="0 0 460 430" role="img" aria-label="McCabe-Thiele diagram for an ethanol-water column. Each step between the curve and the lines is one ideal stage.">
+                        <path class="axis" d="M40 10V390H420"/>
+                        <line class="diagonal" x1="40" y1="390" x2="420" y2="10"/>
+                        <path class="equilibrium" id="equilibrium"/>
+                        <path class="operating" id="operating"/>
+                        <path class="steps draw" id="steps" pathLength="1"/>
+                        <text x="420" y="414" text-anchor="end">Ethanol in liquid</text>
+                        <text transform="translate(26 10) rotate(-90)" text-anchor="end">Ethanol in vapor</text>
+                    </svg>
+                    <div class="chart-control">
+                        <label for="hero-reflux">Reflux ratio</label>
+                        <input id="hero-reflux" type="range" min="1.2" max="6" step="0.1" value="2">
+                        <output id="hero-stages" for="hero-reflux"></output>
+                    </div>
+                    <p class="note">Each step is one ideal stage in a simplified ethanol-water column. Send more liquid back and it needs fewer.</p>
                 </div>
-            </article>
-
-            <article class="project-card">
-                <div class="project-number">02</div>
-                <h3>Low-cost prosthetics</h3>
-                <p>
-                    A 3D-printed prosthetic hand designed to cost under $20 in materials, with modular parts that are cheap to print and replace, for people who can't afford a commercial prosthetic.
-                </p>
-                <div class="tech-stack">
-                    <span class="tech-tag">CAD design</span>
-                    <span class="tech-tag">3D printing</span>
-                    <span class="tech-tag">Biomechanics</span>
-                    <span class="tech-tag">Arduino</span>
-                </div>
-                <div class="project-links">
-                    <a href="project-prosthetics.html" class="project-link">Read more</a>
-                </div>
-            </article>
-
-            <article class="project-card">
-                <div class="project-number">03</div>
-                <h3>Ethanol-water distillation</h3>
-                <p>
-                    Set the feed, product targets and reflux ratio for an ethanol-water column and see how many ideal stages it needs and how much ethanol it recovers.
-                </p>
-                <div class="tech-stack">
-                    <span class="tech-tag">Process design</span>
-                    <span class="tech-tag">JavaScript</span>
-                    <span class="tech-tag">Mass transfer</span>
-                </div>
-                <div class="project-links">
-                    <a href="distillation-column.html" class="project-link">Try the simulator</a>
-                    <a href="distillation-column.html#simulator-title" class="project-link">View the model</a>
-                </div>
-            </article>
-
-            <article class="project-card">
-                <div class="project-number">04</div>
-                <h3>Process flow diagram simulator</h3>
-                <p>
-                    A drag-and-drop flowsheet workspace with feeds, mixers, splitters, heaters, reactors
-                    and separators. It solves material and energy balances, including recycle and purge,
-                    and draws the plant in 3D.
-                </p>
-                <div class="tech-stack">
-                    <span class="tech-tag">Material balances</span>
-                    <span class="tech-tag">JavaScript</span>
-                    <span class="tech-tag">Three.js</span>
-                </div>
-                <div class="project-links">
-                    <a href="pfd-simulator.html" class="project-link">Try the simulator</a>
-                </div>
-            </article>
-
-            <article class="project-card">
-                <div class="project-number">05</div>
-                <h3>Pixel 5a Phonebox</h3>
-                <p>
-                    A spare phone turned into a Stream Deck style desk panel, with a two-part 3D-printable case that took three versions to get right on screen.
-                </p>
-                <div class="tech-stack">
-                    <span class="tech-tag">Product design</span>
-                    <span class="tech-tag">3D printing</span>
-                    <span class="tech-tag">CadQuery</span>
-                    <span class="tech-tag">Android</span>
-                </div>
-                <div class="project-links">
-                    <a href="project-phonebox.html" class="project-link">Read more</a>
-                </div>
-            </article>
-        </div>
-    </section>
-
-    <!-- About Section -->
-    <section id="about" class="about fade-in-section">
-        <div class="about-layout">
-            <div>
-                <img class="about-photo" src="100_0901.JPG" alt="Liam Saunders standing by the ocean at sunset">
-                <div class="about-photo-caption">Liam Saunders · Chemical engineering</div>
             </div>
-            <div>
-                <h2>About me</h2>
-                <p>
-                    I'm William 'Liam' Saunders, a chemical engineering student at the University of
-                    Arizona. I like engineering problems where a better design makes something cheaper or easier to use.
-                </p>
-                <p>
-                    I chose chemical engineering because I want to improve how materials, processes and products work. The low-cost prosthetic hand taught me that a design only matters if people can afford it and use it.
-                </p>
-                <p>
-                    Outside engineering, I play the Pokémon Trading Card Game competitively. Deck building is a probability problem, and tournament play means making decisions under time pressure.
-                </p>
-                <p>
-                    Next I want to go deeper into process design, materials science, energy systems and sustainable manufacturing, ideally with a team working on affordable engineering.
-                </p>
-            </div>
-        </div>
-    </section>
+        </section>
 
-    <!-- Skills Section -->
-    <section id="skills" class="skills">
-        <h2 class="section-title">Technical skills</h2>
-        <div class="skills-grid">
+        <section id="projects" class="wrap">
+            <h2>Projects</h2>
+            <div class="projects">
+                <article class="project wide">
+                    <div class="picture"><img src="assets/projects/flowsheet.png" alt="Process flow diagram with a mixer, reactor, separator and splitter, and a recycle stream looping back to the feed"></div>
+                    <div>
+                        <h3>Process flow diagram simulator</h3>
+                        <p>Drag feeds, mixers, reactors and separators onto a flowsheet. It solves the material and energy balances, including recycle and purge, and draws the plant in 3D.</p>
+                        <a href="pfd-simulator.html">Open the flowsheet simulator</a>
+                    </div>
+                </article>
+                <article class="project">
+                    <div class="picture"><img src="assets/phonebox/v3-front.jpg" alt="Render of a dark desk case holding a phone that shows a clock and six colored buttons"></div>
+                    <div>
+                        <h3>Pixel 5a Phonebox</h3>
+                        <p>A spare phone turned into a Stream Deck style desk panel, with a 3D-printable case designed over three versions.</p>
+                        <a href="project-phonebox.html">See the case design</a>
+                    </div>
+                </article>
+                <article class="project">
+                    <div class="picture"><img src="assets/projects/hand.jpg" alt="White 3D-printed prosthetic hand with cables running through the palm"></div>
+                    <div>
+                        <h3>Low-cost prosthetics</h3>
+                        <p>A 3D-printed prosthetic hand designed to cost under $20 in materials, with modular parts that are cheap to print and replace.</p>
+                        <a href="project-prosthetics.html">Read about the hand</a>
+                    </div>
+                </article>
+                <article class="project">
+                    <div class="picture"><img src="assets/projects/column.png" alt="Distillation column with overhead, feed and bottoms compositions labeled"></div>
+                    <div>
+                        <h3>Ethanol-water distillation</h3>
+                        <p>Set the feed, product targets and reflux ratio for a column and see how many ideal stages it needs.</p>
+                        <a href="distillation-column.html">Open the column simulator</a>
+                    </div>
+                </article>
+                <article class="project">
+                    <div class="picture"><svg class="hand" viewBox="-110 40 560 350" role="img" aria-label="Illustration of 21 tracked hand points joined into the I love you sign">
+                        <line x1="200" y1="335" x2="160" y2="308"/>
+                        <line x1="160" y1="308" x2="126" y2="274"/>
+                        <line x1="126" y1="274" x2="94" y2="246"/>
+                        <line x1="94" y1="246" x2="62" y2="222"/>
+                        <line x1="200" y1="335" x2="150" y2="208"/>
+                        <line x1="150" y1="208" x2="143" y2="152"/>
+                        <line x1="143" y1="152" x2="139" y2="112"/>
+                        <line x1="139" y1="112" x2="136" y2="74"/>
+                        <line x1="150" y1="208" x2="185" y2="196"/>
+                        <line x1="185" y1="196" x2="183" y2="156"/>
+                        <line x1="183" y1="156" x2="187" y2="190"/>
+                        <line x1="187" y1="190" x2="190" y2="222"/>
+                        <line x1="185" y1="196" x2="219" y2="203"/>
+                        <line x1="219" y1="203" x2="221" y2="166"/>
+                        <line x1="221" y1="166" x2="222" y2="200"/>
+                        <line x1="222" y1="200" x2="220" y2="230"/>
+                        <line x1="219" y1="203" x2="250" y2="222"/>
+                        <line x1="250" y1="222" x2="262" y2="180"/>
+                        <line x1="262" y1="180" x2="270" y2="146"/>
+                        <line x1="270" y1="146" x2="278" y2="112"/>
+                        <line x1="200" y1="335" x2="250" y2="222"/>
+                        <circle cx="200" cy="335" r="6"/>
+                        <circle cx="160" cy="308" r="6"/>
+                        <circle cx="126" cy="274" r="6"/>
+                        <circle cx="94" cy="246" r="6"/>
+                        <circle cx="62" cy="222" r="6"/>
+                        <circle cx="150" cy="208" r="6"/>
+                        <circle cx="143" cy="152" r="6"/>
+                        <circle cx="139" cy="112" r="6"/>
+                        <circle cx="136" cy="74" r="6"/>
+                        <circle cx="185" cy="196" r="6"/>
+                        <circle cx="183" cy="156" r="6"/>
+                        <circle cx="187" cy="190" r="6"/>
+                        <circle cx="190" cy="222" r="6"/>
+                        <circle cx="219" cy="203" r="6"/>
+                        <circle cx="221" cy="166" r="6"/>
+                        <circle cx="222" cy="200" r="6"/>
+                        <circle cx="220" cy="230" r="6"/>
+                        <circle cx="250" cy="222" r="6"/>
+                        <circle cx="262" cy="180" r="6"/>
+                        <circle cx="270" cy="146" r="6"/>
+                        <circle cx="278" cy="112" r="6"/>
+                        <text x="310" y="215">I love you</text>
+                    </svg></div>
+                    <div>
+                        <h3>Gesture recognition</h3>
+                        <p>My Python hand-tracking program, rebuilt to run live in the browser. It names the sign you make to your camera.</p>
+                        <a href="gesture-recognizer.html">Try it with your camera</a>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <section id="about" class="wrap">
+            <div class="about">
+                <img src="100_0901.JPG" alt="Liam Saunders standing by the ocean at sunset" loading="lazy">
+                <div>
+                    <h2>About me</h2>
+                    <p>I'm William 'Liam' Saunders, a chemical engineering student at the University of Arizona. I like engineering problems where a better design makes something cheaper or easier to use.</p>
+                    <p>I chose chemical engineering because I want to improve how materials, processes and products work. The low-cost prosthetic hand taught me that a design only matters if people can afford it and use it.</p>
+                    <p>Outside engineering, I play the Pokémon Trading Card Game competitively. Deck building is a probability problem, and tournament play means making decisions under time pressure.</p>
+                    <p>Next I want to go deeper into process design, materials science, energy systems and sustainable manufacturing, ideally with a team working on affordable engineering.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="skills" class="wrap">
+            <h2>Technical skills</h2>
+            <div class="skills-grid">
             <div class="skill-category">
                 <h3>CAD and design</h3>
                 <ul class="skill-list">
@@ -768,25 +454,26 @@
                 </ul>
             </div>
         </div>
-    </section>
+        </section>
 
-    <!-- Contact Section -->
-    <section id="contact" class="contact fade-in-section">
-        <h2>Let's connect</h2>
-        <p>
-            I'm looking for internships, research projects and collaborations in chemical engineering. Email me.
-        </p>
-        <a href="mailto:wsaunders544@gmail.com" class="cta-button">Get in touch</a>
-    </section>
+        <section id="contact" class="contact">
+            <div class="wrap">
+                <h2>Let's connect</h2>
+                <p>I'm looking for internships, research projects and collaborations in chemical engineering. Email me.</p>
+                <a href="mailto:wsaunders544@gmail.com" class="button">Get in touch</a>
+            </div>
+        </section>
+    </main>
 
-    <!-- Footer -->
     <footer>
-        <div class="social-links">
+        <div class="wrap">
+            <p>&copy; 2026 William 'Liam' Saunders. All rights reserved.</p>
+            <div class="social-links">
             <a href="https://github.com/liamsaun" target="_blank">GitHub</a>
             <a href="https://www.linkedin.com/in/william-saunders-9021b43a6/" target="_blank">LinkedIn</a>
             <a href="mailto:wsaunders544@gmail.com">Email</a>
         </div>
-        <p>&copy; 2026 William 'Liam' Saunders. All rights reserved.</p>
+        </div>
     </footer>
 
     <script>
@@ -808,126 +495,47 @@
             updateTheme(isDark);
         });
 
-        const networkCanvas = document.getElementById('network-background');
-        const networkContext = networkCanvas.getContext('2d');
-        const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        const networkPointer = { x: null, y: null };
-        let networkNodes = [];
-        let networkAnimationFrame;
+        // McCabe-Thiele construction: constant relative volatility, saturated liquid feed.
+        const volatility = 2.4, feed = 0.4, distillate = 0.85, bottoms = 0.05;
+        const plotX = x => (40 + 380 * x).toFixed(1);
+        const plotY = y => (390 - 380 * y).toFixed(1);
+        const path = points => 'M' + points.map(([x, y]) => `${plotX(x)} ${plotY(y)}`).join('L');
+        const vaporAt = x => volatility * x / (1 + (volatility - 1) * x);
+        const liquidAt = y => y / (volatility - (volatility - 1) * y);
 
-        function resizeNetworkCanvas() {
-            const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
-            networkCanvas.width = window.innerWidth * pixelRatio;
-            networkCanvas.height = window.innerHeight * pixelRatio;
-            networkCanvas.style.width = `${window.innerWidth}px`;
-            networkCanvas.style.height = `${window.innerHeight}px`;
-            networkContext.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
-
-            const nodeCount = Math.min(90, Math.max(35, Math.floor(window.innerWidth / 16)));
-            networkNodes = Array.from({ length: nodeCount }, () => ({
-                x: Math.random() * window.innerWidth,
-                y: Math.random() * window.innerHeight,
-                radius: Math.random() * 1.8 + 1,
-                velocityX: (Math.random() - 0.5) * 0.25,
-                velocityY: (Math.random() - 0.5) * 0.25
-            }));
-        }
-
-        function drawNetwork() {
-            const width = window.innerWidth;
-            const height = window.innerHeight;
-            networkContext.clearRect(0, 0, width, height);
-
-            networkNodes.forEach(node => {
-                if (!prefersReducedMotion) {
-                    node.x += node.velocityX;
-                    node.y += node.velocityY;
-
-                    if (node.x < 0 || node.x > width) node.velocityX *= -1;
-                    if (node.y < 0 || node.y > height) node.velocityY *= -1;
-                }
-
-                if (networkPointer.x !== null) {
-                    const pointerDistanceX = networkPointer.x - node.x;
-                    const pointerDistanceY = networkPointer.y - node.y;
-                    const pointerDistance = Math.hypot(pointerDistanceX, pointerDistanceY);
-                    if (pointerDistance < 140 && pointerDistance > 0) {
-                        node.x += pointerDistanceX / pointerDistance * 0.35;
-                        node.y += pointerDistanceY / pointerDistance * 0.35;
-                    }
-                }
-            });
-
-            networkNodes.forEach((node, nodeIndex) => {
-                networkNodes.slice(nodeIndex + 1).forEach(otherNode => {
-                    const distance = Math.hypot(node.x - otherNode.x, node.y - otherNode.y);
-                    if (distance < 145) {
-                        networkContext.strokeStyle = `rgba(37, 99, 235, ${0.16 * (1 - distance / 145)})`;
-                        networkContext.lineWidth = 1;
-                        networkContext.beginPath();
-                        networkContext.moveTo(node.x, node.y);
-                        networkContext.lineTo(otherNode.x, otherNode.y);
-                        networkContext.stroke();
-                    }
-                });
-
-                networkContext.fillStyle = 'rgba(37, 99, 235, 0.45)';
-                networkContext.beginPath();
-                networkContext.arc(node.x, node.y, node.radius, 0, Math.PI * 2);
-                networkContext.fill();
-            });
-
-            if (!prefersReducedMotion) {
-                networkAnimationFrame = requestAnimationFrame(drawNetwork);
+        function solveColumn(reflux) {
+            const rectifying = x => (reflux * x + distillate) / (reflux + 1);
+            const feedVapor = rectifying(feed);
+            const stripping = x => bottoms + (feedVapor - bottoms) * (x - bottoms) / (feed - bottoms);
+            const steps = [[distillate, distillate]];
+            let y = distillate, x = distillate, stages = 0;
+            while (x > bottoms && stages < 60) {
+                x = liquidAt(y);
+                steps.push([x, y]);
+                y = x > feed ? rectifying(x) : Math.max(stripping(x), x);
+                steps.push([x, y]);
+                stages += 1;
             }
+            return { stages, steps, operating: [[distillate, distillate], [feed, feedVapor], [bottoms, bottoms]] };
         }
 
-        window.addEventListener('resize', resizeNetworkCanvas);
-        window.addEventListener('pointermove', event => {
-            networkPointer.x = event.clientX;
-            networkPointer.y = event.clientY;
+        const refluxInput = document.getElementById('hero-reflux');
+        const stepsPath = document.getElementById('steps');
+        document.getElementById('equilibrium').setAttribute('d', path(Array.from({ length: 51 }, (_, i) => [i / 50, vaporAt(i / 50)])));
+
+        function drawColumn() {
+            const column = solveColumn(Number(refluxInput.value));
+            document.getElementById('operating').setAttribute('d', path(column.operating));
+            stepsPath.setAttribute('d', path(column.steps));
+            document.getElementById('hero-stages').textContent = `${Number(refluxInput.value).toFixed(1)}, ${column.stages} stages`;
+        }
+
+        refluxInput.addEventListener('input', () => {
+            stepsPath.classList.remove('draw');
+            drawColumn();
         });
-        window.addEventListener('pointerleave', () => {
-            networkPointer.x = null;
-            networkPointer.y = null;
-        });
-
-        resizeNetworkCanvas();
-        drawNetwork();
-    </script>
-
-    <script>
-        // Smooth scrolling for navigation links
-        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-            anchor.addEventListener('click', function (e) {
-                e.preventDefault();
-                const target = document.querySelector(this.getAttribute('href'));
-                if (target) {
-                    target.scrollIntoView({
-                        behavior: 'smooth',
-                        block: 'start'
-                    });
-                }
-            });
-        });
-
-        // Intersection Observer for fade-in animations
-        const observerOptions = {
-            threshold: 0.1,
-            rootMargin: '0px 0px -50px 0px'
-        };
-
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('visible');
-                }
-            });
-        }, observerOptions);
-
-        document.querySelectorAll('.fade-in-section').forEach(section => {
-            observer.observe(section);
-        });
+        drawColumn();
+        console.assert(solveColumn(6).stages < solveColumn(1.2).stages, 'More reflux should need fewer stages');
 
         // Keep the displayed academic year aligned with the current date.
         const graduationDate = new Date(2029, 4, 1);
@@ -938,7 +546,7 @@
         const yearsUntilGraduation = graduationYear - academicYear;
 
         if (currentDate >= graduationDate) {
-            statusElement.textContent = 'Chemical engineering graduate | Class of 2029';
+            statusElement.textContent = 'Chemical engineering graduate, class of 2029';
         } else {
             const yearLabels = {
                 4: 'Freshman',
@@ -947,7 +555,7 @@
                 1: 'Senior'
             };
             const yearLabel = yearLabels[yearsUntilGraduation] || 'Chemical engineering student';
-            statusElement.textContent = `${yearLabel} | Chemical engineering | Class of 2029`;
+            statusElement.textContent = `${yearLabel}, class of 2029`;
         }
     </script>
 </body>
