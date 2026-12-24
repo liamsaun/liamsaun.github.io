@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reagentle · one organic chemistry reaction a day</title>
+    <meta name="description" content="A daily organic chemistry guessing game. One reaction, six guesses, and every guess tells you how close your reagent is on type, substrate, stereochemistry, regiochemistry and strength.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://liamsaun.github.io/reagentle.html">
+    <meta property="og:title" content="Reagentle · one organic chemistry reaction a day">
+    <meta property="og:description" content="A daily organic chemistry guessing game. Six guesses to name the reagent that makes the reaction work.">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%232563eb'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='15' font-weight='700' text-anchor='middle' fill='white'%3ELS%3C/text%3E%3C/svg%3E">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Crimson+Pro:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --secondary: #f5f5f5;
+            --panel: #ffffff;
+            --accent: #1d4ed8;
+            --border: #d4d4d4;
+            --text: #171717;
+            --text-secondary: #595959;
+            --hit: #15803d;
+            --near: #a16207;
+            --miss: #6b7280;
+        }
+
+        body.dark-mode {
+            --secondary: #111827;
+            --panel: #1f2937;
+            --accent: #93c5fd;
+            --border: #374151;
+            --text: #f5f5f4;
+            --text-secondary: #cbd5e1;
+            --hit: #4ade80;
+            --near: #fbbf24;
+            --miss: #9ca3af;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Crimson Pro', serif;
+            background: var(--secondary);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        a { color: var(--accent); }
+        a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+        nav { border-bottom: 1px solid var(--border); }
+
+        nav .container {
+            max-width: 760px;
+            margin: 0 auto;
+            padding: 1.25rem 1.5rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem 1.5rem;
+            justify-content: space-between;
+            align-items: center;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.85rem;
+        }
+
+        nav .logo { font-size: 1.1rem; font-weight: 600; letter-spacing: -0.02em; color: var(--text); text-decoration: none; }
+        nav .back-link { color: var(--text-secondary); }
+
+        main { max-width: 760px; margin: 0 auto; padding: 2.5rem 1.5rem 4rem; }
+
+        h1 { font-size: clamp(2.5rem, 7vw, 3.5rem); font-weight: 600; line-height: 1.05; letter-spacing: -0.025em; }
+        .lede { max-width: 55ch; margin-top: 0.75rem; font-size: 1.2rem; color: var(--text-secondary); }
+        .credit { margin-top: 0.75rem; font-size: 1.05rem; color: var(--text-secondary); }
+
+        .panel {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            background: var(--panel);
+            border: 1px solid var(--border);
+        }
+
+        .puzzle-no { font-family: 'IBM Plex Mono', monospace; font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-secondary); }
+
+        .reaction {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+            gap: 1rem;
+            align-items: center;
+            margin-top: 1rem;
+            text-align: center;
+        }
+
+        .reaction .label { font-family: 'IBM Plex Mono', monospace; font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-secondary); }
+        .reaction .molecule { font-size: 1.35rem; line-height: 1.3; }
+        .reaction .arrow { font-size: 2rem; color: var(--text-secondary); }
+        .reaction .arrow .q { display: block; font-size: 1.5rem; color: var(--accent); }
+        .reaction .arrow .down { display: none; }
+
+        form { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; }
+        form[hidden] { display: none; }
+
+        input[type="text"] {
+            flex: 1 1 18rem;
+            min-width: 0;
+            padding: 0.75rem;
+            font: 1.05rem 'Crimson Pro', serif;
+            background: var(--secondary);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        button {
+            padding: 0.75rem 1.5rem;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.9rem;
+            background: var(--accent);
+            color: var(--panel);
+            border: 0;
+            cursor: pointer;
+        }
+
+        button.secondary { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+        button:hover { opacity: 0.85; }
+
+        .message { margin-top: 0.75rem; min-height: 1.6rem; font-size: 1.05rem; color: var(--text-secondary); }
+
+        .guess {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .guess h3 { font-size: 1.25rem; font-weight: 600; }
+
+        .chips { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: 0.5rem; margin-top: 0.5rem; }
+
+        .chip {
+            padding: 0.5rem 0.6rem;
+            border: 2px solid var(--miss);
+            color: var(--text);
+            font-size: 0.95rem;
+            line-height: 1.3;
+        }
+
+        .chip.hit { border-color: var(--hit); }
+        .chip.near { border-color: var(--near); }
+        .chip .key { display: block; font-family: 'IBM Plex Mono', monospace; font-size: 0.7rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-secondary); }
+        .chip .mark { float: right; font-weight: 600; }
+        .chip.hit .mark { color: var(--hit); }
+        .chip.near .mark { color: var(--near); }
+        .chip.miss .mark { color: var(--miss); }
+
+        .result { margin-top: 1.5rem; padding-top: 1.5rem; border-top: 2px solid var(--text); }
+        .result h2 { font-size: 1.75rem; font-weight: 600; line-height: 1.2; }
+        .result p { margin-top: 0.5rem; font-size: 1.1rem; color: var(--text-secondary); }
+        .result .grid { margin-top: 1rem; font-size: 1.3rem; line-height: 1.5; }
+        .result .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1rem; }
+
+        details { margin-top: 2rem; font-size: 1.1rem; color: var(--text-secondary); }
+        details summary { cursor: pointer; font-family: 'IBM Plex Mono', monospace; font-size: 0.9rem; color: var(--text); }
+        details p, details ul { margin-top: 0.75rem; }
+        details ul { padding-left: 1.25rem; }
+        details li { margin-top: 0.25rem; }
+
+        footer { max-width: 760px; margin: 0 auto; padding: 0 1.5rem 3rem; font-family: 'IBM Plex Mono', monospace; font-size: 0.8rem; color: var(--text-secondary); }
+
+        .theme-toggle {
+            position: fixed;
+            right: 1.25rem;
+            bottom: 1.25rem;
+            width: 2.8rem;
+            height: 2.8rem;
+            padding: 0;
+            border: 1px solid var(--border);
+            border-radius: 50%;
+            background: var(--panel);
+            color: var(--text);
+            font: 1.1rem 'IBM Plex Mono', monospace;
+        }
+
+        #selftest { white-space: pre-wrap; font-family: 'IBM Plex Mono', monospace; font-size: 0.85rem; }
+
+        @media (min-width: 601px) {
+            .chips { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        }
+
+        @media (max-width: 600px) {
+            .reaction { grid-template-columns: minmax(0, 1fr); }
+            .reaction .arrow .across { display: none; }
+            .reaction .arrow .down { display: inline; }
+        }
+    </style>
+</head>
+<body>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode" aria-pressed="false">☾</button>
+
+    <nav>
+        <div class="container">
+            <a href="index.html" class="logo">Liam Saunders</a>
+            <a href="index.html#projects" class="back-link">Back to portfolio</a>
+        </div>
+    </nav>
+
+    <main>
+        <h1>Reagentle</h1>
+        <p class="lede">One organic chemistry reaction a day. You get the starting material and the product. Name the reagent that does it, in six guesses or fewer.</p>
+        <p class="credit">An unofficial fan game, inspired by the reaction puzzles <a href="https://www.instagram.com/orgoblueprint/" rel="noopener">@orgoblueprint</a> posts on Instagram. Their free lessons and reagent guide are at <a href="https://orgoblueprint.com" rel="noopener">orgoblueprint.com</a>. Not affiliated with them.</p>
+
+        <section class="panel">
+            <p class="puzzle-no" id="puzzle-no"></p>
+            <div class="reaction">
+                <div>
+                    <p class="label">Starting material</p>
+                    <p class="molecule" id="from"></p>
+                </div>
+                <p class="arrow" aria-label="reacts with an unknown reagent to give"><span class="across" aria-hidden="true">⟶</span><span class="down" aria-hidden="true">↓</span><span class="q" aria-hidden="true">?</span></p>
+                <div>
+                    <p class="label">Product</p>
+                    <p class="molecule" id="to"></p>
+                </div>
+            </div>
+
+            <form id="guess-form">
+                <label for="guess" class="visually-hidden" hidden>Your reagent</label>
+                <input type="text" id="guess" list="reagents" placeholder="Name a reagent, e.g. PCC" autocomplete="off" autocapitalize="off" spellcheck="false">
+                <datalist id="reagents"></datalist>
+                <button type="submit">Guess</button>
+            </form>
+            <p class="message" id="message" role="status"></p>
+
+            <div id="board"></div>
+            <div id="result" hidden></div>
+        </section>
+
+        <details>
+            <summary>How the scoring works</summary>
+            <p>Every reagent in the list is tagged on six patterns. After each guess, each pattern is marked against the answer:</p>
+            <ul>
+                <li><strong>✓ right</strong> — your reagent matches the answer on that pattern.</li>
+                <li><strong>~ close</strong> — same family, wrong member. Syn and anti are both face-selective, so one scores close against the other. So do oxidation and reduction, or Zaitsev and Hofmann.</li>
+                <li><strong>✗ no</strong> — not related.</li>
+            </ul>
+            <ul>
+                <li><strong>Type</strong> — addition, elimination, substitution, oxidation, reduction, or a new C–C bond.</li>
+                <li><strong>Acts on</strong> — the functional group it attacks.</li>
+                <li><strong>Stereochemistry</strong> — syn, anti, inversion, retention, racemic, or none set.</li>
+                <li><strong>Regiochemistry</strong> — Markovnikov, anti-Markovnikov, Zaitsev, Hofmann, or none.</li>
+                <li><strong>Product gains</strong> — the group the product ends up with: a halogen, an alcohol, a diol, an ether, an epoxide, a carbonyl, a carboxylic acid, a tosylate, added hydrogens, a new alkene, or a new C–C bond.</li>
+                <li><strong>Strength</strong> — mild and selective, or strong and it goes all the way.</li>
+            </ul>
+            <p>Everyone gets the same reaction each day. The reagents are standard Organic Chemistry I ones, but check anything surprising against your own course notes before you trust it on an exam.</p>
+        </details>
+
+        <div id="selftest"></div>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 William 'Liam' Saunders. Reaction facts are standard course material; mistakes are mine.</p>
+    </footer>
+
+    <script>
+    (function () {
+        'use strict';
+
+        // Six patterns, and the families that score "close" within each.
+        const FAMILIES = {
+            type: [['Addition', 'Elimination', 'Substitution'], ['Oxidation', 'Reduction'], ['C–C bond']],
+            acts: [['Alkene', 'Alkyne'], ['Alkyl halide', 'Alcohol', 'Epoxide'], ['Carbonyl'], ['Alkane']],
+            stereo: [['Syn', 'Anti'], ['Inversion', 'Retention'], ['Racemic', 'None']],
+            regio: [['Markovnikov', 'Anti-Markovnikov'], ['Zaitsev', 'Hofmann'], ['None']],
+            installs: [['Halogen', 'Tosylate'], ['Alcohol', 'Diol', 'Ether', 'Epoxide'], ['Carbonyl', 'Carboxylic acid'], ['Hydrogens', 'Alkene'], ['New C–C']],
+            strength: [['Mild'], ['Strong']]
+        };
+
+        const KEYS = [
+            { id: 'type', label: 'Type' },
+            { id: 'acts', label: 'Acts on' },
+            { id: 'stereo', label: 'Stereo' },
+            { id: 'regio', label: 'Regio' },
+            { id: 'installs', label: 'Product gains' },
+            { id: 'strength', label: 'Strength' }
+        ];
+
+        // name, type, acts on, stereochemistry, regiochemistry, what the product gains, strength, from, to, why
+        const REAGENTS = [
+            ['Br₂ in CH₂Cl₂', 'Addition', 'Alkene', 'Anti', 'None', 'Halogen', 'Strong', 'cyclohexene', 'trans-1,2-dibromocyclohexane', 'The alkene attacks Br₂ to give a bromonium ion, and bromide opens it from the opposite face, so the two bromines end up anti.'],
+            ['Br₂, H₂O', 'Addition', 'Alkene', 'Anti', 'Markovnikov', 'Halogen', 'Strong', '1-methylcyclohexene', 'trans-2-bromo-1-methylcyclohexan-1-ol', 'Water opens the bromonium ion at the carbon that holds more positive charge, which is the more substituted one, and it comes in anti to the bromine.'],
+            ['HBr', 'Addition', 'Alkene', 'Racemic', 'Markovnikov', 'Halogen', 'Strong', '2-methyl-2-butene', '2-bromo-2-methylbutane', 'The proton adds so the more stable carbocation forms, then bromide traps it from either face.'],
+            ['HBr with ROOR (peroxides)', 'Addition', 'Alkene', 'Racemic', 'Anti-Markovnikov', 'Halogen', 'Strong', '1-hexene', '1-bromohexane', 'Peroxides start a radical chain. Bromine radical adds first, at the carbon that leaves the more stable radical behind, so the bromine ends up on the less substituted carbon.'],
+            ['H₂O, H₂SO₄ (cat.)', 'Addition', 'Alkene', 'Racemic', 'Markovnikov', 'Alcohol', 'Strong', '2-methylpropene', '2-methylpropan-2-ol', 'Acid-catalysed hydration runs through a free carbocation, so it follows Markovnikov and can rearrange.'],
+            ['1) BH₃·THF  2) H₂O₂, NaOH', 'Addition', 'Alkene', 'Syn', 'Anti-Markovnikov', 'Alcohol', 'Mild', '1-methylcyclohexene', 'trans-2-methylcyclohexan-1-ol', 'Boron and hydrogen add across the double bond in one step on the same face, with boron at the less hindered carbon. Oxidation then swaps boron for OH with retention.'],
+            ['1) Hg(OAc)₂, H₂O  2) NaBH₄', 'Addition', 'Alkene', 'None', 'Markovnikov', 'Alcohol', 'Mild', '3-methyl-1-butene', '3-methylbutan-2-ol', 'The mercurinium ion never opens to a free carbocation, so you get the Markovnikov alcohol with no rearrangement.'],
+            ['H₂, Pd/C', 'Reduction', 'Alkene', 'Syn', 'None', 'Hydrogens', 'Strong', '1,2-dimethylcyclohexene', 'cis-1,2-dimethylcyclohexane', 'Both hydrogens are delivered from the catalyst surface, so they land on the same face.'],
+            ['H₂, Lindlar catalyst', 'Reduction', 'Alkyne', 'Syn', 'None', 'Hydrogens', 'Mild', '2-butyne', 'cis-2-butene', 'The poisoned catalyst stops after one equivalent of H₂, and both hydrogens come from the same face.'],
+            ['Na, NH₃ (l)', 'Reduction', 'Alkyne', 'Anti', 'None', 'Hydrogens', 'Strong', '2-butyne', 'trans-2-butene', 'A dissolving-metal reduction goes through a radical anion that settles into the trans geometry before the second proton arrives.'],
+            ['mCPBA', 'Oxidation', 'Alkene', 'Syn', 'None', 'Epoxide', 'Mild', 'cis-2-butene', 'cis-2,3-epoxybutane', 'The oxygen is handed to one face in a single step, so whatever geometry the alkene had is kept in the epoxide.'],
+            ['OsO₄ (cat.), NMO', 'Oxidation', 'Alkene', 'Syn', 'None', 'Diol', 'Mild', 'cyclopentene', 'cis-cyclopentane-1,2-diol', 'The cyclic osmate ester puts both oxygens on the same face, so you get the cis diol.'],
+            ['1) O₃  2) (CH₃)₂S', 'Oxidation', 'Alkene', 'None', 'None', 'Carbonyl', 'Strong', '1-methylcyclohexene', '6-oxoheptanal', 'Ozonolysis cuts the C=C in two and caps each end with an oxygen. The mild workup stops at the aldehyde.'],
+            ['KMnO₄, hot and concentrated', 'Oxidation', 'Alkene', 'None', 'None', 'Carboxylic acid', 'Strong', '2-methyl-2-butene', 'propan-2-one + ethanoic acid', 'Hot concentrated permanganate cleaves the alkene and keeps going, so any CH end is oxidised to a carboxylic acid.'],
+            ['PCC', 'Oxidation', 'Alcohol', 'None', 'None', 'Carbonyl', 'Mild', 'butan-1-ol', 'butanal', 'PCC works without water, so a primary alcohol stops at the aldehyde instead of going on to the acid.'],
+            ['H₂CrO₄ (Jones)', 'Oxidation', 'Alcohol', 'None', 'None', 'Carboxylic acid', 'Strong', 'butan-1-ol', 'butanoic acid', 'Aqueous chromic acid oxidises the aldehyde hydrate as well, so a primary alcohol runs all the way to the carboxylic acid.'],
+            ['NaBH₄', 'Reduction', 'Carbonyl', 'None', 'None', 'Alcohol', 'Mild', 'cyclohexanone', 'cyclohexanol', 'A mild hydride: it reduces aldehydes and ketones but leaves esters and carboxylic acids alone.'],
+            ['LiAlH₄', 'Reduction', 'Carbonyl', 'None', 'None', 'Alcohol', 'Strong', 'butanoic acid', 'butan-1-ol', 'A strong hydride that takes esters and carboxylic acids down to the alcohol, which NaBH₄ cannot do.'],
+            ['NaOEt in EtOH', 'Elimination', 'Alkyl halide', 'Anti', 'Zaitsev', 'Alkene', 'Strong', '2-bromobutane', 'trans-2-butene', 'A small strong base takes the proton that gives the more substituted alkene, and E2 needs that proton anti-periplanar to the leaving group.'],
+            ['KOtBu', 'Elimination', 'Alkyl halide', 'Anti', 'Hofmann', 'Alkene', 'Strong', '2-bromo-2-methylbutane', '2-methylbut-1-ene', 'The bulky base cannot reach the crowded proton, so it takes the most accessible one and gives the less substituted alkene.'],
+            ['H₂SO₄, heat', 'Elimination', 'Alcohol', 'None', 'Zaitsev', 'Alkene', 'Strong', '2-methylcyclohexan-1-ol', '1-methylcyclohexene', 'The OH is protonated into a leaving group, water leaves, and the carbocation loses a proton to give the more substituted alkene.'],
+            ['NaCN in DMSO', 'Substitution', 'Alkyl halide', 'Inversion', 'None', 'New C–C', 'Strong', '(R)-2-bromobutane', '2-methylbutanenitrile, inverted', 'Cyanide is a strong nucleophile and DMSO leaves it unencumbered, so it attacks from the back and the carbon turns inside out.'],
+            ['H₂O, heat', 'Substitution', 'Alkyl halide', 'Racemic', 'None', 'Alcohol', 'Mild', '(R)-3-bromo-3-methylhexane', '3-methylhexan-3-ol, racemic', 'A weak nucleophile and a tertiary substrate means SN1: the carbocation is flat, so water attacks from either face and the single stereocentre is lost.'],
+            ['PBr₃', 'Substitution', 'Alcohol', 'Inversion', 'None', 'Halogen', 'Strong', '(S)-butan-2-ol', '(R)-2-bromobutane', 'Phosphorus turns the OH into a leaving group, then bromide attacks from the back of that carbon.'],
+            ['TsCl, pyridine', 'Substitution', 'Alcohol', 'Retention', 'None', 'Tosylate', 'Mild', '(S)-butan-2-ol', '(S)-butan-2-yl tosylate', 'Only the O–H bond is touched. The bond to the stereocentre is never broken, so the configuration is kept and you are left with a good leaving group.'],
+            ['NaOCH₃ in CH₃OH', 'Substitution', 'Epoxide', 'Anti', 'Anti-Markovnikov', 'Ether', 'Strong', '2,2-dimethyloxirane', '1-methoxy-2-methylpropan-2-ol', 'With no acid around, the strong nucleophile attacks the less hindered carbon of the epoxide, from the back.'],
+            ['CH₃OH, H₂SO₄ (cat.)', 'Substitution', 'Epoxide', 'Anti', 'Markovnikov', 'Ether', 'Strong', '2,2-dimethyloxirane', '2-methoxy-2-methylpropan-1-ol', 'Protonating the epoxide shifts positive charge onto the more substituted carbon, so the weak nucleophile attacks there instead, still from the back.'],
+            ['1) NaNH₂  2) CH₃CH₂Br', 'C–C bond', 'Alkyne', 'None', 'None', 'New C–C', 'Strong', 'propyne', 'pent-2-yne', 'Amide deprotonates the terminal alkyne, and the acetylide does SN2 on the alkyl halide to build a longer chain.'],
+            ['1) CH₃MgBr  2) H₃O⁺', 'C–C bond', 'Carbonyl', 'None', 'None', 'New C–C', 'Strong', 'cyclohexanone', '1-methylcyclohexan-1-ol', 'The Grignard carbon is nucleophilic. It adds to the carbonyl carbon, and workup protonates the alkoxide.'],
+            ['H₂O, H₂SO₄, HgSO₄', 'Addition', 'Alkyne', 'None', 'Markovnikov', 'Carbonyl', 'Strong', 'hex-1-yne', 'hexan-2-one', 'Water adds Markovnikov to give an enol, which tautomerises to the ketone.'],
+            ['1) disiamylborane  2) H₂O₂, NaOH', 'Addition', 'Alkyne', 'Syn', 'Anti-Markovnikov', 'Carbonyl', 'Mild', 'hex-1-yne', 'hexanal', 'Hydroboration puts boron on the terminal carbon, so after oxidation and tautomerisation you get the aldehyde, not the ketone.'],
+            ['Br₂, hv', 'Substitution', 'Alkane', 'Racemic', 'None', 'Halogen', 'Strong', '3-methylhexane', '3-bromo-3-methylhexane, racemic', 'Radical halogenation. Bromine is selective, so it takes the hydrogen that leaves the most stable radical, here the tertiary one. That radical is flat, so bromine arrives at either face.'],
+            ['NBS, hv', 'Substitution', 'Alkene', 'Racemic', 'None', 'Halogen', 'Mild', 'cyclohexene', '3-bromocyclohexene', 'NBS keeps the bromine concentration too low to add across the double bond, so the radical takes an allylic hydrogen instead.']
+        ];
+
+        const LIST = REAGENTS.map(r => ({
+            name: r[0], type: r[1], acts: r[2], stereo: r[3], regio: r[4], installs: r[5],
+            strength: r[6], from: r[7], to: r[8], why: r[9]
+        }));
+
+        const EPOCH = Date.UTC(2026, 11, 24);
+        const STORE = 'reagentle-v1';
+
+        function dayNumber(now) {
+            const local = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+            return Math.floor((local - EPOCH) / 86400000);
+        }
+
+        // shortcut: puzzles cycle through the list in order, so they repeat every 34 days.
+        // Shuffle per cycle once the list is long enough that repeats become noticeable.
+        function puzzleFor(day) {
+            return LIST[((day % LIST.length) + LIST.length) % LIST.length];
+        }
+
+        function score(guess, answer, key) {
+            if (guess[key] === answer[key]) return 'hit';
+            const family = FAMILIES[key].find(group => group.includes(answer[key]));
+            return family && family.includes(guess[key]) ? 'near' : 'miss';
+        }
+
+        const MARKS = { hit: '✓', near: '~', miss: '✗' };
+        const SQUARES = { hit: '🟩', near: '🟨', miss: '⬛' };
+        const MAX_GUESSES = 6;
+
+        const el = id => document.getElementById(id);
+        const day = dayNumber(new Date());
+        const answer = puzzleFor(day);
+        let guesses = [];
+        let over = false;
+
+        function load() {
+            let saved;
+            try { saved = JSON.parse(localStorage.getItem(STORE)); } catch (e) { saved = null; }
+            if (!saved) return { streak: 0, lastWon: null };
+            if (saved.day === day) guesses = (saved.guesses || []).filter(n => LIST.some(r => r.name === n));
+            return { streak: saved.streak || 0, lastWon: saved.lastWon === undefined ? null : saved.lastWon };
+        }
+
+        let stats = load();
+
+        function save(won) {
+            if (won !== undefined && stats.lastWon !== day) {
+                stats.streak = won ? (stats.lastWon === day - 1 ? stats.streak + 1 : 1) : 0;
+                stats.lastWon = day;
+            }
+            try {
+                localStorage.setItem(STORE, JSON.stringify({ day: day, guesses: guesses, streak: stats.streak, lastWon: stats.lastWon }));
+            } catch (e) { /* private browsing: the game still works for this visit */ }
+        }
+
+        function render() {
+            el('puzzle-no').textContent = 'Reaction #' + (day + 1) + ' · ' + new Date().toLocaleDateString(undefined, { month: 'long', day: 'numeric' });
+            el('from').textContent = answer.from;
+            el('to').textContent = answer.to;
+            el('reagents').innerHTML = LIST.map(r => '<option value="' + r.name.replace(/"/g, '&quot;') + '"></option>').join('');
+
+            el('board').innerHTML = guesses.map(name => {
+                const guess = LIST.find(r => r.name === name);
+                const chips = KEYS.map(k => {
+                    const mark = score(guess, answer, k.id);
+                    return '<div class="chip ' + mark + '"><span class="key">' + k.label + '</span>' +
+                        '<span class="mark" aria-hidden="true">' + MARKS[mark] + '</span>' + guess[k.id] +
+                        '<span hidden> (' + mark + ')</span></div>';
+                }).join('');
+                return '<div class="guess"><h3>' + guess.name + '</h3><div class="chips">' + chips + '</div></div>';
+            }).join('');
+
+            const won = guesses[guesses.length - 1] === answer.name;
+            over = won || guesses.length >= MAX_GUESSES;
+            el('guess-form').hidden = over;
+
+            if (!over) {
+                el('message').textContent = (MAX_GUESSES - guesses.length) + ' guess' + (MAX_GUESSES - guesses.length === 1 ? '' : 'es') + ' left.';
+                el('result').hidden = true;
+                return;
+            }
+
+            el('message').textContent = '';
+            el('result').hidden = false;
+            el('result').innerHTML =
+                '<div class="result"><h2>' + (won ? 'Got it in ' + guesses.length + '.' : 'The reagent was ' + answer.name + '.') + '</h2>' +
+                (won ? '<p><strong>' + answer.name + '</strong></p>' : '') +
+                '<p>' + answer.why + '</p>' +
+                '<p class="grid" aria-hidden="true">' + shareGrid().split('\n').join('<br>') + '</p>' +
+                (stats.streak > 1 ? '<p>Streak: ' + stats.streak + ' days.</p>' : '') +
+                '<div class="actions"><button type="button" id="share" class="secondary">Copy result</button></div>' +
+                '<p>Want the full picture? <a href="https://orgoblueprint.com/reagents" rel="noopener">Orgo Blueprint\'s reagent guide</a> has the mechanism for this one, animated.</p></div>';
+
+            el('share').addEventListener('click', shareResult);
+        }
+
+        function shareGrid() {
+            return guesses.map(name => {
+                const guess = LIST.find(r => r.name === name);
+                return KEYS.map(k => SQUARES[score(guess, answer, k.id)]).join('');
+            }).join('\n');
+        }
+
+        function shareResult() {
+            const won = guesses[guesses.length - 1] === answer.name;
+            const text = 'Reagentle #' + (day + 1) + ' ' + (won ? guesses.length : 'X') + '/' + MAX_GUESSES + '\n' +
+                shareGrid() + '\nhttps://liamsaun.github.io/reagentle.html';
+            const done = () => { el('share').textContent = 'Copied'; };
+            if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, () => window.prompt('Copy your result', text));
+            else window.prompt('Copy your result', text);
+        }
+
+        el('guess-form').addEventListener('submit', event => {
+            event.preventDefault();
+            const typed = el('guess').value.trim().toLowerCase();
+            const guess = LIST.find(r => r.name.toLowerCase() === typed) ||
+                LIST.find(r => r.name.toLowerCase().replace(/[^a-z0-9]/g, '') === typed.replace(/[^a-z0-9]/g, ''));
+            if (!guess) { el('message').textContent = 'Pick a reagent from the list. Start typing and it will suggest one.'; return; }
+            if (guesses.includes(guess.name)) { el('message').textContent = 'You already tried that one.'; return; }
+            guesses.push(guess.name);
+            el('guess').value = '';
+            const finished = guess.name === answer.name || guesses.length >= MAX_GUESSES;
+            save(finished ? guess.name === answer.name : undefined);
+            render();
+        });
+
+        render();
+
+        // Theme, matching the rest of the site.
+        const themeToggle = el('theme-toggle');
+        function updateTheme(isDark) {
+            document.body.classList.toggle('dark-mode', isDark);
+            themeToggle.textContent = isDark ? '☀' : '☾';
+            themeToggle.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+            themeToggle.title = isDark ? 'Switch to light mode' : 'Switch to dark mode';
+            themeToggle.setAttribute('aria-pressed', String(isDark));
+        }
+        updateTheme(localStorage.getItem('portfolio-theme') !== 'light');
+        themeToggle.addEventListener('click', () => {
+            const isDark = !document.body.classList.contains('dark-mode');
+            localStorage.setItem('portfolio-theme', isDark ? 'dark' : 'light');
+            updateTheme(isDark);
+        });
+
+        // Data and scoring checks: open reagentle.html#selftest
+        if (location.hash === '#selftest') {
+            const out = [];
+            const check = (name, ok) => out.push((ok ? 'PASS  ' : 'FAIL  ') + name);
+            const values = key => FAMILIES[key].reduce((all, group) => all.concat(group), []);
+
+            check('names are unique', new Set(LIST.map(r => r.name)).size === LIST.length);
+            KEYS.forEach(k => {
+                const bad = LIST.filter(r => !values(k.id).includes(r[k.id]));
+                check(k.id + ': every value is a known one' + (bad.length ? ' (' + bad.map(r => r.name + '=' + r[k.id]).join(', ') + ')' : ''), bad.length === 0);
+            });
+            check('every reaction has a starting material, product and reason',
+                LIST.every(r => r.from && r.to && r.why));
+            const rows = LIST.map(r => KEYS.map(k => r[k.id]).join('|'));
+            const dupes = rows.filter((row, i) => rows.indexOf(row) !== i);
+            check('no two reagents share every pattern' + (dupes.length ? ' (' + dupes.join(' / ') + ')' : ''), dupes.length === 0);
+            check('a reagent scores all hits against itself',
+                LIST.every(r => KEYS.every(k => score(r, r, k.id) === 'hit')));
+            check('same family scores near: syn vs anti',
+                score({ stereo: 'Syn' }, { stereo: 'Anti' }, 'stereo') === 'near');
+            check('different family scores miss: syn vs inversion',
+                score({ stereo: 'Syn' }, { stereo: 'Inversion' }, 'stereo') === 'miss');
+            check('the same day always gives the same reaction',
+                puzzleFor(367) === puzzleFor(367) && puzzleFor(367) !== puzzleFor(368));
+            check('negative day numbers stay in range', LIST.indexOf(puzzleFor(-3)) >= 0);
+            el('selftest').textContent = out.join('\n') + '\n' +
+                (out.some(line => line.startsWith('FAIL')) ? 'SELFTEST FAILED' : 'SELFTEST OK (' + LIST.length + ' reagents)');
+        }
+    })();
+    </script>
+</body>
+</html>
